@@ -17,7 +17,7 @@ A lightweight browser extension that blocks Reels and Shorts so you can use soci
 
 ##  About
 
-Short-form video feeds are designed to keep you scrolling. **Doomy** removes them from the places you actually need, so you can still watch the videos you *choose* to watch, without the infinite feed pulling you in.
+Short-form video feeds are designed to keep you scrolling. **Doomy** helps you take control by blocking endless Reels and Shorts while tracking how many you've watched throughout the day. Stay aware of your scrolling habits, watch the videos you actually choose to watch, and stop losing time to the infinite feed.
 
 
 ##  Supported Browsers
