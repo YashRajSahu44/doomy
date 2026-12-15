@@ -1,20 +1,13 @@
+/* FocusFeed Block Screen */
 #focusfeed-block {
   position: fixed;
-
   inset: 0;
-
   z-index: 2147483647;
-
   background: white;
-
   display: flex;
-
   justify-content: center;
-
   align-items: center;
-
   text-align: center;
-
   font-family: Arial, sans-serif;
 }
 
@@ -29,4 +22,88 @@
 
 #focusfeed-block small {
   color: #777;
+}
+
+/* Floating on-screen consumption badge */
+#doomy-floating-badge {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 2147483640;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(18, 18, 18, 0.92);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#doomy-floating-badge:hover {
+  background: rgba(28, 28, 28, 0.98);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+#doomy-floating-badge .doomy-badge-logo {
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  color: #111111;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+#doomy-floating-badge .doomy-badge-content {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#doomy-floating-badge .doomy-badge-label {
+  color: #d1d5db;
+  font-size: 12px;
+}
+
+#doomy-floating-badge .doomy-badge-count {
+  font-size: 13px;
+  font-weight: 800;
+  color: #22c55e;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 7px;
+  background: rgba(34, 197, 94, 0.18);
+  border-radius: 12px;
+}
+
+#doomy-floating-badge.counted-pulse {
+  animation: doomyBadgePulse 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes doomyBadgePulse {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.15);
+    border-color: #22c55e;
+    box-shadow: 0 0 24px rgba(34, 197, 94, 0.75);
+  }
+  100% {
+    transform: scale(1);
+  }
 }

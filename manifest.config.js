@@ -11,8 +11,10 @@ export default {
   ],
 
   host_permissions: [
-    "https://www.youtube.com/*",
-    "https://www.instagram.com/*"
+    "*://*.youtube.com/*",
+    "*://*.instagram.com/*",
+    "https://youtube.com/*",
+    "https://instagram.com/*"
   ],
 
   action: {
@@ -22,11 +24,13 @@ export default {
   content_scripts: [
     {
       matches: [
-        "https://www.youtube.com/*",
-        "https://www.instagram.com/*"
+        "*://*.youtube.com/*",
+        "*://*.instagram.com/*",
+        "https://youtube.com/*",
+        "https://instagram.com/*"
       ],
 
-      js: ["src/content.js"],
+      js: ["src/content.iife.js"],
       css: ["src/content.css"]
     }
   ]
