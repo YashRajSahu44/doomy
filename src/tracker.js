@@ -133,11 +133,18 @@ class ConsumptionTracker {
       return;
     }
 
-    const posts = Array.from(
+    let posts = Array.from(
       document.querySelectorAll(
         '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"]'
       )
     );
+    if (posts.length === 0) {
+      posts = Array.from(
+        document.querySelectorAll(
+          'main [role="listitem"], main [data-testid="mainFeed"] > div, main .scaffold-finite-scroll__content > div'
+        )
+      );
+    }
     const windowHeight = window.innerHeight || document.documentElement.clientHeight;
 
     const visiblePost = posts.find((post) => {

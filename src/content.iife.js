@@ -102,10 +102,10 @@ function blockLinkedIn() {
 
   if (!settings.linkedin) return;
 
-  // Hide feed posts across both legacy and modern LinkedIn DOMs
+  // Hide feed posts and main feed containers across both legacy and modern LinkedIn DOMs
   document
     .querySelectorAll(
-      '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"]'
+      '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"], main .scaffold-finite-scroll__content, main [data-testid="mainFeed"], main [role="list"]'
     )
     .forEach((post) => {
       post.style.display = "none";
