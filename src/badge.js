@@ -37,7 +37,7 @@ class OnScreenBadge {
   isShortFormRoute() {
     const pathname = window.location.pathname;
     if (this.platform === "instagram") {
-      return pathname.includes("/reel") || pathname.includes("/reels");
+      return pathname.includes("/reel") || pathname.includes("/reels") || pathname.startsWith("/p/");
     }
     if (this.platform === "youtube") {
       return pathname.startsWith("/shorts");

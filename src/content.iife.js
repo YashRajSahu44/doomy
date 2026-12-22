@@ -31,12 +31,27 @@ chrome.storage.onChanged.addListener((changes) => {
 
 
 function blockYouTube() {
+  const links = document.querySelectorAll('a[href*="/shorts/"]');
 
-  if (!settings.youtube) return;
+  if (!settings.youtube) {
+    links.forEach((link) => {
+      const container =
+        link.closest("ytd-rich-item-renderer") ||
+        link.closest("ytd-grid-video-renderer") ||
+        link.closest("ytd-reel-item-renderer");
+      if (container && container.style.display === "none") {
+        container.style.display = "";
+      } else if (link.style.display === "none") {
+        link.style.display = "";
+      }
+    });
+    const blockOverlay = document.querySelector("#focusfeed-block");
+    if (blockOverlay) blockOverlay.remove();
+    return;
+  }
 
   // Hide Shorts links
-  document.querySelectorAll('a[href*="/shorts/"]')
-    .forEach((link) => {
+  links.forEach((link) => {
 
       const container =
         link.closest("ytd-rich-item-renderer") ||
@@ -67,11 +82,23 @@ function blockYouTube() {
 
 
 function blockInstagram() {
+  const links = document.querySelectorAll('a[href*="/reels/"]');
 
-  if (!settings.instagram) return;
+  if (!settings.instagram) {
+    links.forEach((link) => {
+      const article = link.closest("article");
+      if (article && article.style.display === "none") {
+        article.style.display = "";
+      } else if (link.style.display === "none") {
+        link.style.display = "";
+      }
+    });
+    const blockOverlay = document.querySelector("#focusfeed-block");
+    if (blockOverlay) blockOverlay.remove();
+    return;
+  }
 
-  document.querySelectorAll('a[href*="/reels/"]')
-    .forEach((link) => {
+  links.forEach((link) => {
 
       const article = link.closest("article");
 
