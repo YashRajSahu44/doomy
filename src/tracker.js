@@ -2,7 +2,7 @@
 import { recordWatchedVideo } from "./storage.js";
 import { onScreenBadge } from "./badge.js";
 
-const VIEW_THRESHOLD_SECONDS = 2.5; // Minimum active watch time required
+const VIEW_THRESHOLD_SECONDS = 1.5; // Minimum active watch time required
 const POLL_INTERVAL_MS = 500;
 
 class ConsumptionTracker {
@@ -93,8 +93,11 @@ class ConsumptionTracker {
   checkInstagramReels() {
     const pathname = window.location.pathname;
 
-    // Check if on a Reels route or feed
-    const isReelsRoute = pathname.includes("/reel") || pathname.includes("/reels");
+    // Check if on a Reels route or post route
+    const isReelsRoute =
+      pathname.includes("/reel") ||
+      pathname.includes("/reels") ||
+      pathname.startsWith("/p/");
     if (!isReelsRoute) {
       if (this.currentId) {
         this.currentId = null;
@@ -109,10 +112,9 @@ class ConsumptionTracker {
       return;
     }
 
-    const reelId = this.getInstagramReelIdentifier(video);
-    if (!reelId) {
-      return;
-    }
+    const reelId =
+      this.getInstagramReelIdentifier(video) ||
+      `reel_${Math.round(video.duration || 0)}_${Math.round(video.getBoundingClientRect().top)}`;
 
     this.processPlayback("instagram", reelId);
   }
