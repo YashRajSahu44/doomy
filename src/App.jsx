@@ -87,7 +87,9 @@ function App() {
     <div className="container">
       {/* Header */}
       <div className="header">
-        <div className="logo">D</div>
+        <div className="logo">
+          <img src="/logo.png" alt="doomy logo" className="logo-img" />
+        </div>
         <div>
           <h1>doomy</h1>
           <p>Stay focused. Scroll less.</p>

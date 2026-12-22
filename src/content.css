@@ -27,67 +27,67 @@
 /* Floating on-screen consumption badge */
 #doomy-floating-badge {
   position: fixed;
-  top: 18px;
-  right: 24px;
+  top: 14px;
+  right: 16px;
   z-index: 2147483640;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(18, 18, 18, 0.92);
-  color: #ffffff;
-  padding: 8px 14px;
-  border-radius: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.1);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 6px;
+  background: #f6f2e9;
+  color: #3d3d3b;
+  padding: 4px 8px;
+  border-radius: 0;
+  border: 2px solid #3d3d3b;
+  box-shadow: 2px 2px 0 #3d3d3b;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
   user-select: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.15s ease;
 }
 
 #doomy-floating-badge:hover {
-  background: rgba(28, 28, 28, 0.98);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #3d3d3b;
 }
 
 #doomy-floating-badge .doomy-badge-logo {
-  width: 20px;
-  height: 20px;
-  background: #ffffff;
-  color: #111111;
-  border-radius: 6px;
+  width: 16px;
+  height: 16px;
+  background: #7dd3fc;
+  color: #3d3d3b;
+  border: 1.5px solid #3d3d3b;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 11px;
+  font-weight: 900;
+  font-size: 10px;
 }
 
 #doomy-floating-badge .doomy-badge-content {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
 }
 
 #doomy-floating-badge .doomy-badge-label {
-  color: #d1d5db;
-  font-size: 12px;
+  color: #6c6a65;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 #doomy-floating-badge .doomy-badge-count {
-  font-size: 13px;
-  font-weight: 800;
-  color: #22c55e;
+  font-size: 11px;
+  font-weight: 900;
+  color: #3d3d3b;
   font-variant-numeric: tabular-nums;
-  padding: 1px 7px;
-  background: rgba(34, 197, 94, 0.18);
-  border-radius: 12px;
+  padding: 1px 5px;
+  background: #7dd3fc;
+  border: 1.5px solid #3d3d3b;
+  border-radius: 0;
 }
 
 #doomy-floating-badge.counted-pulse {

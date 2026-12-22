@@ -68,11 +68,11 @@ class OnScreenBadge {
     badge.id = "doomy-floating-badge";
 
     const labelMap = {
-      instagram: "Reels Watched Today:",
-      youtube: "Shorts Watched Today:",
-      linkedin: "Posts Viewed Today:"
+      instagram: "Reels",
+      youtube: "Shorts",
+      linkedin: "Posts"
     };
-    const labelText = labelMap[this.platform] || "Watched Today:";
+    const labelText = labelMap[this.platform] || "Today";
 
     badge.innerHTML = `
       <div class="doomy-badge-logo">D</div>
