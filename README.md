@@ -38,6 +38,7 @@ Getting started with Doomy is simple. You don't need to clone the repository or 
 Option 1: Direct Download (Recommended)
 
 1. Visit the official Doomy website.
+https://doomy-web-jvbp.vercel.app/
 
 2. Click the Download button.
 
