@@ -19,8 +19,21 @@ export default {
     "https://linkedin.com/*"
   ],
 
+  icons: {
+    16: "logo.png",
+    32: "logo.png",
+    48: "logo.png",
+    128: "logo.png"
+  },
+
   action: {
-    default_popup: "index.html"
+    default_popup: "index.html",
+    default_icon: {
+      16: "logo.png",
+      32: "logo.png",
+      48: "logo.png",
+      128: "logo.png"
+    }
   },
 
   content_scripts: [
