@@ -5,7 +5,8 @@ tracker.init();
 
 let settings = {
   youtube: true,
-  instagram: true
+  instagram: true,
+  linkedin: true
 };
 
 
@@ -87,6 +88,30 @@ function blockInstagram() {
 
 
 
+// LinkedIn
+
+
+function blockLinkedIn() {
+
+  if (!settings.linkedin) return;
+
+  // Hide feed posts
+  document
+    .querySelectorAll('.feed-shared-update-v2, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"]')
+    .forEach((post) => {
+      post.style.display = "none";
+    });
+
+  // Direct post URL
+  const pathname = window.location.pathname;
+  if (pathname.startsWith("/posts/") || pathname.startsWith("/feed/update/")) {
+    showBlockedScreen("LinkedIn Posts");
+  }
+
+}
+
+
+
 // Block screen
 
 
@@ -132,6 +157,12 @@ function startBlocking() {
     window.location.hostname.includes("instagram.com")
   ) {
     blockInstagram();
+  }
+
+  if (
+    window.location.hostname.includes("linkedin.com")
+  ) {
+    blockLinkedIn();
   }
 
 }

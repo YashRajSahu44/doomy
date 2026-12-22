@@ -21,6 +21,8 @@ class ConsumptionTracker {
       this.currentPlatform = "youtube";
     } else if (hostname.includes("instagram.com")) {
       this.currentPlatform = "instagram";
+    } else if (hostname.includes("linkedin.com")) {
+      this.currentPlatform = "linkedin";
     } else {
       return;
     }
@@ -55,6 +57,8 @@ class ConsumptionTracker {
       this.checkYouTubeShorts();
     } else if (this.currentPlatform === "instagram") {
       this.checkInstagramReels();
+    } else if (this.currentPlatform === "linkedin") {
+      this.checkLinkedInPosts();
     }
   }
 
@@ -111,6 +115,61 @@ class ConsumptionTracker {
     }
 
     this.processPlayback("instagram", reelId);
+  }
+
+  // --- LinkedIn Posts Tracking ---
+  checkLinkedInPosts() {
+    const pathname = window.location.pathname;
+    const isFeedOrPost =
+      pathname === "/" ||
+      pathname.startsWith("/feed") ||
+      pathname.startsWith("/posts/");
+
+    if (!isFeedOrPost) {
+      if (this.currentId) {
+        this.currentId = null;
+        this.playbackSeconds = 0;
+      }
+      return;
+    }
+
+    const posts = Array.from(
+      document.querySelectorAll(
+        '.feed-shared-update-v2, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"]'
+      )
+    );
+    const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    const visiblePost = posts.find((post) => {
+      if (post.style.display === "none") return false;
+      const rect = post.getBoundingClientRect();
+      return (
+        rect.height > 100 &&
+        rect.top < windowHeight * 0.7 &&
+        rect.bottom > windowHeight * 0.3
+      );
+    });
+
+    if (!visiblePost) return;
+
+    const postId = this.getLinkedInPostIdentifier(visiblePost);
+    if (!postId) return;
+
+    this.processPlayback("linkedin", postId);
+  }
+
+  getLinkedInPostIdentifier(post) {
+    const urn = post.getAttribute("data-urn") || post.getAttribute("data-id");
+    if (urn) return urn;
+
+    const link = post.querySelector('a[href*="/feed/update/"], a[href*="/posts/"]');
+    if (link) {
+      const href = link.getAttribute("href") || "";
+      return href.split("?")[0];
+    }
+
+    const text = (post.innerText || "").trim().slice(0, 60).replace(/\s+/g, "_");
+    return text ? `post_${text}` : null;
   }
 
   findActivePlayingVideo() {

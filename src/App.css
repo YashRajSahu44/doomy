@@ -249,6 +249,10 @@ h1 {
   background: #e1306c;
 }
 
+.dot-li {
+  background: #0a66c2;
+}
+
 /* Weekly Chart Card */
 .chart-card {
   background: #fbfbfb;
@@ -307,6 +311,12 @@ h1 {
 
 .bar-seg-ig {
   background: #e1306c;
+  width: 100%;
+  min-height: 2px;
+}
+
+.bar-seg-li {
+  background: #0a66c2;
   width: 100%;
   min-height: 2px;
 }

@@ -42,6 +42,9 @@ class OnScreenBadge {
     if (this.platform === "youtube") {
       return pathname.startsWith("/shorts");
     }
+    if (this.platform === "linkedin") {
+      return pathname === "/" || pathname.startsWith("/feed") || pathname.startsWith("/posts/");
+    }
     return false;
   }
 
@@ -64,12 +67,17 @@ class OnScreenBadge {
     const badge = document.createElement("div");
     badge.id = "doomy-floating-badge";
 
-    const label = this.platform === "instagram" ? "Reels" : "Shorts";
+    const labelMap = {
+      instagram: "Reels Watched Today:",
+      youtube: "Shorts Watched Today:",
+      linkedin: "Posts Viewed Today:"
+    };
+    const labelText = labelMap[this.platform] || "Watched Today:";
 
     badge.innerHTML = `
       <div class="doomy-badge-logo">D</div>
       <div class="doomy-badge-content">
-        <span class="doomy-badge-label">${label} Watched Today:</span>
+        <span class="doomy-badge-label">${labelText}</span>
         <span class="doomy-badge-count">00</span>
       </div>
     `;

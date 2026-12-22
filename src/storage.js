@@ -17,7 +17,7 @@ export async function getDailyStats(dateStr = getTodayDateString()) {
   return new Promise((resolve) => {
     chrome.storage.local.get(["stats"], (result) => {
       const stats = result.stats || {};
-      const dayStats = stats[dateStr] || { youtube: 0, instagram: 0, total: 0 };
+      const dayStats = stats[dateStr] || { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
       resolve(dayStats);
     });
   });
@@ -34,13 +34,14 @@ export async function getWeeklyStats(endDate = new Date()) {
         const d = new Date(endDate);
         d.setDate(d.getDate() - i);
         const dStr = getTodayDateString(d);
-        const dayStat = stats[dStr] || { youtube: 0, instagram: 0, total: 0 };
+        const dayStat = stats[dStr] || { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
 
         days.push({
           date: dStr,
           label: formatDayLabel(dStr),
           youtube: dayStat.youtube || 0,
           instagram: dayStat.instagram || 0,
+          linkedin: dayStat.linkedin || 0,
           total: dayStat.total || 0,
           isToday: dStr === todayStr
         });
@@ -78,7 +79,7 @@ export async function recordWatchedVideo(platform, videoId) {
 
       // Initialize today's stats if missing
       if (!stats[today]) {
-        stats[today] = { youtube: 0, instagram: 0, total: 0 };
+        stats[today] = { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
       }
 
       stats[today][platform] = (stats[today][platform] || 0) + 1;

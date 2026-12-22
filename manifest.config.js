@@ -13,8 +13,10 @@ export default {
   host_permissions: [
     "*://*.youtube.com/*",
     "*://*.instagram.com/*",
+    "*://*.linkedin.com/*",
     "https://youtube.com/*",
-    "https://instagram.com/*"
+    "https://instagram.com/*",
+    "https://linkedin.com/*"
   ],
 
   action: {
@@ -26,8 +28,10 @@ export default {
       matches: [
         "*://*.youtube.com/*",
         "*://*.instagram.com/*",
+        "*://*.linkedin.com/*",
         "https://youtube.com/*",
-        "https://instagram.com/*"
+        "https://instagram.com/*",
+        "https://linkedin.com/*"
       ],
 
       js: ["src/content.iife.js"],
