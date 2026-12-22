@@ -135,7 +135,7 @@ class ConsumptionTracker {
 
     const posts = Array.from(
       document.querySelectorAll(
-        '.feed-shared-update-v2, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"]'
+        '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"]'
       )
     );
     const windowHeight = window.innerHeight || document.documentElement.clientHeight;
