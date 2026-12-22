@@ -99,17 +99,25 @@ function blockInstagram() {
 
 
 function blockLinkedIn() {
+  const posts = document.querySelectorAll(
+    '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"], main .scaffold-finite-scroll__content, main [data-testid="mainFeed"], main [role="list"]'
+  );
 
-  if (!settings.linkedin) return;
+  if (!settings.linkedin) {
+    posts.forEach((post) => {
+      if (post.style.display === "none") {
+        post.style.display = "";
+      }
+    });
+    const blockOverlay = document.querySelector("#focusfeed-block");
+    if (blockOverlay) blockOverlay.remove();
+    return;
+  }
 
   // Hide feed posts and main feed containers across both legacy and modern LinkedIn DOMs
-  document
-    .querySelectorAll(
-      '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"], main .scaffold-finite-scroll__content, main [data-testid="mainFeed"], main [role="list"]'
-    )
-    .forEach((post) => {
-      post.style.display = "none";
-    });
+  posts.forEach((post) => {
+    post.style.display = "none";
+  });
 
   // Direct post URL
   const pathname = window.location.pathname;
