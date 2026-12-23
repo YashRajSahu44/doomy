@@ -31,46 +31,42 @@ Short-form video feeds are designed to keep you scrolling. **Doomy** helps you t
 
 ---
 
-Installation
+## Installation
 
 Getting started with Doomy is simple. You don't need to clone the repository or install development dependencies.
 
-Option 1: Direct Download (Recommended)
+### Option 1: Direct Download (Recommended)
 
-1. Visit the official Doomy website.
-https://doomy-web-jvbp.vercel.app/
-
-2. Click the Download button.
-
+1. Visit the official Doomy website: [https://doomy-web-jvbp.vercel.app/](https://doomy-web-jvbp.vercel.app/)
+2. Click the **Download** button.
 3. Extract the downloaded ZIP file.
+4. Open `chrome://extensions` in Chrome.
+5. Enable **Developer Mode**.
+6. Click **Load unpacked**.
+7. Select the extracted Doomy folder containing `manifest.json`.
 
-4. Open chrome: //extensions in Chrome.
+That's it! Doomy is ready to use.
 
-5. Enable Developer Mode.
-
-6. Click Load unpacked.
-
-7. Select the extracted Doomy folder containing manifest.json.
-
-That's it! Doomy is ready to use
-
-Option 2: Install from Source
+### Option 2: Install from Source
 
 For developers who want to explore or modify the code:
 
-git clone
-
-https://github.com/YashRajSahu44/doomy
-
-.git
-
-cd doomy
-
+```bash
+git clone https://github.com/YashRajSahu44/doomy.git
+cd doomy/doomy
 npm install
-
 npm run build
+```
 
-Open chrome: //extensions, enable Developer Mode, click Load unpacked, and select the generated dist folder.
+Then open `chrome://extensions`, enable **Developer Mode**, click **Load unpacked**, and select the generated `doomy/doomy/dist` folder.
+
+#### Running the Frontend Website (Optional)
+
+```bash
+cd doomy/frontend
+npm install
+npm run dev
+```
 
 ## Project Structure
 
