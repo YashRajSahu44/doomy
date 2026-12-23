@@ -94,6 +94,13 @@ class SmartBreakReminder {
     return "items";
   }
 
+  getCloseLabel() {
+    if (this.platform === "instagram") return "Close Reels";
+    if (this.platform === "youtube") return "Close Shorts";
+    if (this.platform === "linkedin") return "Close Posts";
+    return "Close";
+  }
+
   isShortFormRoute() {
     const pathname = window.location.pathname;
     if (this.platform === "instagram") {
@@ -293,6 +300,9 @@ class SmartBreakReminder {
         </div>
 
         <div class="doomy-break-actions">
+          <button type="button" class="doomy-close-btn" data-action="close-feed">
+            ${this.getCloseLabel()}
+          </button>
           <button type="button" class="doomy-snooze-btn" data-action="snooze">
             Snooze (${snoozeMins} min)
           </button>
@@ -306,6 +316,11 @@ class SmartBreakReminder {
         this.startBreak(mins);
       });
     });
+
+    const closeBtn = overlay.querySelector('[data-action="close-feed"]');
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => this.closeFeed());
+    }
 
     const snoozeBtn = overlay.querySelector('[data-action="snooze"]');
     if (snoozeBtn) {
@@ -389,12 +404,20 @@ class SmartBreakReminder {
             <div class="doomy-break-timer" id="doomy-break-timer">--:--</div>
 
             <div class="doomy-break-actions">
+              <button type="button" class="doomy-close-btn" data-action="close-feed">
+                ${this.getCloseLabel()}
+              </button>
               <button type="button" class="doomy-snooze-btn" data-action="end-break">
                 End break early
               </button>
             </div>
           </div>
         `;
+
+        const closeBtn = overlay.querySelector('[data-action="close-feed"]');
+        if (closeBtn) {
+          closeBtn.addEventListener("click", () => this.closeFeed());
+        }
 
         const endBtn = overlay.querySelector('[data-action="end-break"]');
         if (endBtn) {
@@ -426,6 +449,40 @@ class SmartBreakReminder {
       this.breakOverlayEl.remove();
       this.breakOverlayEl = null;
     }
+  }
+
+  async closeFeed() {
+    this.pauseVideos();
+    this.hidePopup();
+    this.hideBreakOverlay();
+    this.pendingSeconds = 0;
+
+    try {
+      const fresh = await resetBreakCycle();
+      this.state = fresh;
+    } catch {
+      this.state.breakUntil = null;
+      this.state.snoozeUntil = null;
+      this.state.activeSeconds = 0;
+    }
+
+    if (this.platform === "linkedin") {
+      try {
+        chrome.storage?.local?.set({ linkedin: true });
+      } catch {
+        // Ignore storage errors
+      }
+      if (window.location.pathname !== "/") {
+        window.location.href = "https://www.linkedin.com/";
+      }
+      return;
+    }
+
+    const homeUrl =
+      this.platform === "youtube"
+        ? "https://www.youtube.com/"
+        : "https://www.instagram.com/";
+    window.location.href = homeUrl;
   }
 
   async finishBreak() {

@@ -277,7 +277,34 @@
 .doomy-break-actions {
   margin-top: 14px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doomy-close-btn {
+  appearance: none;
+  width: 100%;
+  background: #d96b52;
+  color: #fcfaf5;
+  border: 2.5px solid #3d3d3b;
+  box-shadow: 3px 3px 0 #3d3d3b;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+.doomy-close-btn:hover {
+  background: #c85c44;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #3d3d3b;
+}
+
+.doomy-close-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #3d3d3b;
 }
 
 .doomy-snooze-btn {
