@@ -13,6 +13,72 @@ const HERO_WORDS = [
   { text: "clearly.", color: "#ffffff", cursor: "You", cursorColor: "#7c3aed" },
 ];
 
+const REVIEWS = [
+  {
+    name: "Rajeev Mandover",
+    role: "Student Ambassador @Microsoft",
+    avatar: "/assets/reviews/rajeev.jpg",
+    verified: false,
+    quote: "Its very useful extension, I think you should upload it as an official extension — that would be great. The extension is working great on my laptop 🙌",
+  },
+  {
+    name: "Krish Yadav",
+    role: "Founding Engineer at BOLD",
+    avatar: "/assets/reviews/krish.jpg",
+    verified: true,
+    quote: "Love the idea of keeping the useful parts of a platform while removing the endless scrolling 🙂 How are you handling layout changes on YouTube and Instagram so the blocker keeps working?",
+  },
+  {
+    name: "Coach Logic",
+    role: "Software Developer & Engineer",
+    avatar: "/assets/reviews/coachlogic.jpg",
+    verified: false,
+    quote: "Impressive! I think I'll be going into extension building next 🥲😊 Bro just made me fall in love with stuff like this.",
+  },
+  {
+    name: "DineshKumar S",
+    role: "Full-Stack Developer (MERN)",
+    avatar: "/assets/reviews/dinesh.jpg",
+    verified: true,
+    quote: "A very useful extension for people who want to reduce watching short-form videos.",
+  },
+  {
+    name: "Srinath Vyas",
+    role: "Student at KMIT",
+    avatar: "/assets/reviews/srinath.jpg",
+    verified: true,
+    quote: "It's awesome 👍 and I would love to see a feature where I have more restrictions to disable this extension.",
+  },
+  {
+    name: "Akshay Kumar Bolusani",
+    role: "AI Engineer · RAG, LLM Apps",
+    avatar: "/assets/reviews/akshay.jpg",
+    verified: true,
+    quote: "Manifest V3 trips up most first-time extension devs. Documenting the content script and API side makes this useful beyond the demo.",
+  },
+  {
+    name: "Ishant Khatri",
+    role: "in process of building",
+    avatar: "/assets/reviews/ishant.jpg",
+    verified: true,
+    quote: "Been using ScrollGuard for my mobile, but ended up scrolling on my laptop. Definitely a good one — would love a blog explaining how you built it!",
+  },
+  {
+    name: "Sparsh Gupta",
+    role: "Associate at Winfo Solutions",
+    avatar: "/assets/reviews/sparsh.jpg",
+    verified: true,
+    quote: "That is quite useful and I like the idea of the extension. Worth removing the Shorts button and YT comments too so you can surf distraction free.",
+  },
+  {
+    name: "Harshit M. Jaiswar",
+    role: "Pre-Final Year student at VESIT",
+    avatar: "/assets/reviews/harshit.jpg",
+    verified: true,
+    quote: "Wow that's really cool Yashraj Sahu ✨",
+  },
+];
+
 function App() {
   const [youtubeOn, setYoutubeOn] = useState(true);
   const [instagramOn, setInstagramOn] = useState(true);
@@ -495,6 +561,65 @@ function App() {
         <div className="features-bottom">
           <span>Chrome extension · Free · No account required</span>
           <a href={DOWNLOAD_URL}>Download Doomy.zip <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section className="reviews-section" id="reviews" aria-labelledby="reviews-heading">
+        <div className="reviews-card">
+          <div className="reviews-header">
+            <h2 id="reviews-heading">Highlights</h2>
+            <span className="reviews-meta">Community feedback from LinkedIn</span>
+          </div>
+
+          <div className="reviews-marquee">
+            <div className="reviews-track">
+              {[0, 1].map((dup) => (
+                <div className="reviews-group" key={dup} aria-hidden={dup === 1}>
+                  {REVIEWS.map((review) => (
+                    <article className="review-card" key={`${dup}-${review.name}`}>
+                      <header className="review-card-head">
+                        <img
+                          className="review-avatar"
+                          src={review.avatar}
+                          alt={dup === 0 ? review.name : ""}
+                          loading="lazy"
+                        />
+                        <div className="review-author">
+                          <div className="review-name-row">
+                            <strong>{review.name}</strong>
+                            {review.verified && (
+                              <span className="review-verified" aria-label="Verified" title="Verified on LinkedIn">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+                                  <path
+                                    d="M12 2.2l2.2 1.7 2.8-.2 1.1 2.6 2.5 1.3-.4 2.8 1.5 2.4-1.8 2.1.1 2.8-2.6 1-1.3 2.5-2.8-.4L12 22l-2.2-1.7-2.8.2-1.1-2.6-2.5-1.3.4-2.8-1.5-2.4 1.8-2.1-.1-2.8 2.6-1 1.3-2.5 2.8.4L12 2.2z"
+                                    fill="#1d9bf0"
+                                  />
+                                  <path
+                                    d="M8.7 12.2l2.2 2.2 4.6-4.6"
+                                    stroke="#fff"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              </span>
+                            )}
+                          </div>
+                          <span>{review.role}</span>
+                        </div>
+                        <span className="review-platform" aria-hidden="true" title="LinkedIn">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                          </svg>
+                        </span>
+                      </header>
+                      <p className="review-quote">&ldquo;{review.quote}&rdquo;</p>
+                    </article>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

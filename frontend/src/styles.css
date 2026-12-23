@@ -1923,3 +1923,221 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* Highlights / People Reviews Marquee Section */
+.reviews-section {
+  padding: 40px clamp(20px, 4vw, 64px) 44px;
+}
+
+.reviews-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0b0c0e;
+  color: #f4f4f5;
+  padding: 36px 0 42px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.reviews-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 44px 18px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.reviews-header h2 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.reviews-meta {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.48);
+  letter-spacing: 0.02em;
+}
+
+.reviews-marquee {
+  position: relative;
+  margin-top: 30px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.reviews-track {
+  display: flex;
+  width: max-content;
+  animation: reviewsScroll 52s linear infinite;
+  will-change: transform;
+}
+
+.reviews-marquee:hover .reviews-track {
+  animation-play-state: paused;
+}
+
+.reviews-group {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  padding-right: 20px;
+}
+
+.review-card {
+  width: clamp(300px, 31vw, 390px);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 26px;
+  border-radius: 14px;
+  background: #111215;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.review-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #15171b;
+  transform: translateY(-2px);
+}
+
+.review-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1d1f24;
+}
+
+.review-author {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.review-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-name-row strong {
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.review-verified {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.review-author > span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.review-platform {
+  color: rgba(255, 255, 255, 0.42);
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 2px;
+  transition: color 0.2s ease;
+}
+
+.review-card:hover .review-platform {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.review-quote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+  letter-spacing: -0.005em;
+}
+
+@keyframes reviewsScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews-track {
+    animation: none;
+  }
+  .reviews-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 680px) {
+  .reviews-section {
+    padding: 28px 16px 28px;
+  }
+  .reviews-card {
+    padding: 26px 0 30px;
+  }
+  .reviews-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 0 20px 14px;
+  }
+  .reviews-marquee {
+    margin-top: 22px;
+  }
+  .review-card {
+    width: 280px;
+    padding: 20px;
+  }
+  .review-quote {
+    font-size: 14px;
+  }
+}
