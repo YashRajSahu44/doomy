@@ -324,3 +324,91 @@
 .doomy-snooze-btn:hover {
   background: #ebe4d6;
 }
+
+/* Guilt Mode scroll pop-up */
+#doomy-guilt-popup {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 2147483645;
+  width: min(300px, calc(100vw - 32px));
+  background: #f6f2e9;
+  color: #3d3d3b;
+  border: 3px solid #3d3d3b;
+  box-shadow: 5px 5px 0 #3d3d3b;
+  padding: 12px 14px;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+  animation: doomyGuiltIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.doomy-guilt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 2px dashed #3d3d3b;
+}
+
+.doomy-guilt-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.doomy-guilt-badge {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: lowercase;
+  background: #3d3d3b;
+  color: #f6f2e9;
+  padding: 2px 6px;
+}
+
+.doomy-guilt-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: #fde047;
+  color: #3d3d3b;
+  border: 1.5px solid #3d3d3b;
+  padding: 1px 6px;
+}
+
+.doomy-guilt-close {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #3d3d3b;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.doomy-guilt-close:hover {
+  color: #d96b52;
+}
+
+.doomy-guilt-message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #3d3d3b;
+}
+
+@keyframes doomyGuiltIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

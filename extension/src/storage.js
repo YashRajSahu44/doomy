@@ -8,6 +8,10 @@ export const DEFAULT_BREAK_SETTINGS = {
   snoozeMinutes: 5
 };
 
+export const DEFAULT_GUILT_SETTINGS = {
+  enabled: true
+};
+
 export function getTodayDateString(d = new Date()) {
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -178,6 +182,27 @@ export async function resetBreakCycle() {
   const fresh = createFreshBreakState(today, todayStats.total || 0);
   return new Promise((resolve) => {
     chrome.storage.local.set({ breakState: fresh }, () => resolve(fresh));
+  });
+}
+
+// --- Guilt Mode Storage ---
+
+export async function getGuiltSettings() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get({ guiltSettings: DEFAULT_GUILT_SETTINGS }, (result) => {
+      resolve({
+        ...DEFAULT_GUILT_SETTINGS,
+        ...(result.guiltSettings || {})
+      });
+    });
+  });
+}
+
+export async function saveGuiltSettings(patch) {
+  const current = await getGuiltSettings();
+  const next = { ...current, ...patch };
+  return new Promise((resolve) => {
+    chrome.storage.local.set({ guiltSettings: next }, () => resolve(next));
   });
 }
 

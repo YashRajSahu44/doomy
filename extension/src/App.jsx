@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import {
   DEFAULT_BREAK_SETTINGS,
+  DEFAULT_GUILT_SETTINGS,
   getBreakSettings,
   getBreakState,
   getDailyStats,
+  getGuiltSettings,
   getWeeklyStats,
   resetBreakCycle,
   saveBreakSettings,
-  saveBreakState
+  saveBreakState,
+  saveGuiltSettings
 } from "./storage.js";
 import "./App.css";
 
@@ -26,6 +29,7 @@ function App() {
   const [weeklyStats, setWeeklyStats] = useState([]);
   const [hoveredDay, setHoveredDay] = useState(null);
   const [breakSettings, setBreakSettings] = useState(DEFAULT_BREAK_SETTINGS);
+  const [guiltSettings, setGuiltSettings] = useState(DEFAULT_GUILT_SETTINGS);
   const [breakState, setBreakState] = useState({
     baselineCount: 0,
     activeSeconds: 0,
@@ -47,12 +51,14 @@ function App() {
 
   const refreshBreakData = async () => {
     try {
-      const [settings, state] = await Promise.all([
+      const [settings, state, guilt] = await Promise.all([
         getBreakSettings(),
-        getBreakState()
+        getBreakState(),
+        getGuiltSettings()
       ]);
       setBreakSettings(settings);
       setBreakState(state);
+      setGuiltSettings(guilt);
     } catch {
       // Chrome storage fallback if accessed in standard browser environment
     }
@@ -92,6 +98,12 @@ function App() {
       }
       if (changes.breakSettings !== undefined || changes.breakState !== undefined) {
         refreshBreakData();
+      }
+      if (changes.guiltSettings !== undefined) {
+        setGuiltSettings({
+          ...DEFAULT_GUILT_SETTINGS,
+          ...(changes.guiltSettings.newValue || {})
+        });
       }
     };
 
@@ -137,6 +149,17 @@ function App() {
     try {
       const saved = await saveBreakSettings(patch);
       setBreakSettings(saved);
+    } catch {
+      // Fallback in non-extension preview
+    }
+  }
+
+  async function toggleGuiltMode() {
+    const nextEnabled = !guiltSettings.enabled;
+    setGuiltSettings({ ...guiltSettings, enabled: nextEnabled });
+    try {
+      const saved = await saveGuiltSettings({ enabled: nextEnabled });
+      setGuiltSettings(saved);
     } catch {
       // Fallback in non-extension preview
     }
@@ -259,6 +282,32 @@ function App() {
           >
             <span></span>
           </button>
+        </div>
+      </div>
+
+      {/* Guilt Mode */}
+      <div className="tracker-section">
+        <div className="section-header">
+          <h2>Guilt Mode</h2>
+          <span className={`section-badge ${guiltSettings.enabled ? "badge-active" : ""}`}>
+            {guiltSettings.enabled ? "On" : "Off"}
+          </span>
+        </div>
+
+        <div className="break-card">
+          <div className="break-toggle-row">
+            <div>
+              <h3>Scroll Pop-ups</h3>
+              <p>Funny reminders on every Reel &amp; Short</p>
+            </div>
+            <button
+              className={`toggle ${guiltSettings.enabled ? "active" : ""}`}
+              onClick={toggleGuiltMode}
+              aria-label="Toggle Guilt Mode"
+            >
+              <span></span>
+            </button>
+          </div>
         </div>
       </div>
 

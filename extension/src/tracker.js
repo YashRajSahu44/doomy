@@ -2,6 +2,7 @@
 import { recordWatchedVideo } from "./storage.js";
 import { onScreenBadge } from "./badge.js";
 import { breakReminder } from "./breakReminder.js";
+import { guiltMode } from "./guiltMode.js";
 
 const VIEW_THRESHOLD_SECONDS = 1.5; // Minimum active watch time required
 const POLL_INTERVAL_MS = 500;
@@ -34,6 +35,9 @@ class ConsumptionTracker {
     // Initialize smart break reminder
     breakReminder.init(this.currentPlatform);
 
+    // Initialize guilt mode pop-ups for Shorts & Reels
+    guiltMode.init(this.currentPlatform);
+
     // Listen to SPA navigation events
     window.addEventListener("yt-navigate-finish", () => this.handleNavigationChange());
     window.addEventListener("popstate", () => this.handleNavigationChange());
@@ -47,6 +51,7 @@ class ConsumptionTracker {
     this.playbackSeconds = 0;
     onScreenBadge.updateVisibility();
     breakReminder.syncOverlayState();
+    guiltMode.onRouteChange();
   }
 
   startTracking() {
@@ -260,6 +265,9 @@ class ConsumptionTracker {
     if (this.currentId !== id) {
       this.currentId = id;
       this.playbackSeconds = 0;
+      if (platform === "instagram" || platform === "youtube") {
+        guiltMode.onNewVideo(id);
+      }
     }
 
     // Track active short-form viewing time toward break reminder threshold
