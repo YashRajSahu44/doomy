@@ -11,22 +11,43 @@ export default {
   ],
 
   host_permissions: [
-    "https://www.youtube.com/*",
-    "https://www.instagram.com/*"
+    "*://*.youtube.com/*",
+    "*://*.instagram.com/*",
+    "*://*.linkedin.com/*",
+    "https://youtube.com/*",
+    "https://instagram.com/*",
+    "https://linkedin.com/*"
   ],
 
+  icons: {
+    16: "logo.png",
+    32: "logo.png",
+    48: "logo.png",
+    128: "logo.png"
+  },
+
   action: {
-    default_popup: "index.html"
+    default_popup: "index.html",
+    default_icon: {
+      16: "logo.png",
+      32: "logo.png",
+      48: "logo.png",
+      128: "logo.png"
+    }
   },
 
   content_scripts: [
     {
       matches: [
-        "https://www.youtube.com/*",
-        "https://www.instagram.com/*"
+        "*://*.youtube.com/*",
+        "*://*.instagram.com/*",
+        "*://*.linkedin.com/*",
+        "https://youtube.com/*",
+        "https://instagram.com/*",
+        "https://linkedin.com/*"
       ],
 
-      js: ["src/content.js"],
+      js: ["src/content.iife.js"],
       css: ["src/content.css"]
     }
   ]
