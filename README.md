@@ -37,7 +37,7 @@ Getting started with Doomy is simple. You don't need to clone the repository or 
 
 ### Option 1: Direct Download (Recommended)
 
-1. Visit the official Doomy website: [https://doomy-web-jvbp.vercel.app/](https://doomy-web-jvbp.vercel.app/)
+1. Visit the official Doomy website: https://doomy-web.vercel.app/
 2. Click the **Download** button.
 3. Extract the downloaded ZIP file.
 4. Open `chrome://extensions` in Chrome.
