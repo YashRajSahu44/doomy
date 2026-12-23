@@ -45,33 +45,33 @@ function blockYouTube() {
         link.style.display = "";
       }
     });
-    const blockOverlay = document.querySelector("#focusfeed-block");
-    if (blockOverlay) blockOverlay.remove();
+    removeBlockedScreen();
     return;
   }
 
   // Hide Shorts links
   links.forEach((link) => {
 
-      const container =
-        link.closest("ytd-rich-item-renderer") ||
-        link.closest("ytd-grid-video-renderer") ||
-        link.closest("ytd-reel-item-renderer");
+    const container =
+      link.closest("ytd-rich-item-renderer") ||
+      link.closest("ytd-grid-video-renderer") ||
+      link.closest("ytd-reel-item-renderer");
 
-      if (container) {
-        container.style.display = "none";
-      } else {
-        link.style.display = "none";
-      }
+    if (container) {
+      container.style.display = "none";
+    } else {
+      link.style.display = "none";
+    }
 
-    });
+  });
 
 
   // Block direct Shorts page
   if (window.location.pathname.startsWith("/shorts/")) {
-
     showBlockedScreen("YouTube Shorts");
-
+    silenceMedia();
+  } else {
+    removeBlockedScreen();
   }
 
 }
@@ -93,29 +93,32 @@ function blockInstagram() {
         link.style.display = "";
       }
     });
-    const blockOverlay = document.querySelector("#focusfeed-block");
-    if (blockOverlay) blockOverlay.remove();
+    removeBlockedScreen();
     return;
   }
 
   links.forEach((link) => {
 
-      const article = link.closest("article");
+    const article = link.closest("article");
 
-      if (article) {
-        article.style.display = "none";
-      } else {
-        link.style.display = "none";
-      }
+    if (article) {
+      article.style.display = "none";
+    } else {
+      link.style.display = "none";
+    }
 
-    });
+  });
 
 
   // Direct Reel
-  if (window.location.pathname.startsWith("/reels/")) {
-
+  if (
+    window.location.pathname.startsWith("/reels/") ||
+    window.location.pathname.startsWith("/reel/")
+  ) {
     showBlockedScreen("Instagram Reels");
-
+    silenceMedia();
+  } else {
+    removeBlockedScreen();
   }
 
 }
@@ -136,8 +139,7 @@ function blockLinkedIn() {
         post.style.display = "";
       }
     });
-    const blockOverlay = document.querySelector("#focusfeed-block");
-    if (blockOverlay) blockOverlay.remove();
+    removeBlockedScreen();
     return;
   }
 
@@ -150,10 +152,63 @@ function blockLinkedIn() {
   const pathname = window.location.pathname;
   if (pathname.startsWith("/posts/") || pathname.startsWith("/feed/update/")) {
     showBlockedScreen("LinkedIn Posts");
+    silenceMedia();
+  } else {
+    removeBlockedScreen();
   }
 
 }
 
+
+
+// Media silencing while blocked
+
+
+function silenceMedia() {
+  document.querySelectorAll("video, audio").forEach((media) => {
+    try {
+      if (media.dataset.doomyPrevMuted === undefined) {
+        media.dataset.doomyPrevMuted = String(media.muted);
+      }
+      media.muted = true;
+      if (!media.paused) {
+        media.pause();
+      }
+      if (!media.dataset.doomyGuard) {
+        media.dataset.doomyGuard = "1";
+        media.addEventListener("play", () => {
+          if (document.querySelector("#focusfeed-block")) {
+            media.muted = true;
+            media.pause();
+          }
+        });
+      }
+    } catch {
+      // Ignore cross-origin or restricted playback errors
+    }
+  });
+}
+
+function restoreMedia() {
+  document.querySelectorAll("video, audio").forEach((media) => {
+    try {
+      if (media.dataset.doomyPrevMuted !== undefined) {
+        media.muted = media.dataset.doomyPrevMuted === "true";
+        delete media.dataset.doomyPrevMuted;
+      }
+    } catch {
+      // Ignore cross-origin or restricted playback errors
+    }
+  });
+}
+
+function removeBlockedScreen() {
+  const blockOverlay = document.querySelector("#focusfeed-block");
+  if (blockOverlay) {
+    blockOverlay.remove();
+    restoreMedia();
+  }
+}
 
 
 // Block screen
@@ -182,6 +237,7 @@ function showBlockedScreen(type) {
   `;
 
   document.body.appendChild(overlay);
+  silenceMedia();
 
 }
 
