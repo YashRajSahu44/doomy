@@ -1304,35 +1304,79 @@ a {
   }
   .hero-frame {
     height: auto;
-    min-height: 700px;
-    padding-bottom: 215px;
+    min-height: 0;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
   }
   .nav-bar {
+    width: calc(100% - 24px);
     height: auto;
-    margin-top: 16px;
+    margin-top: 14px;
+    padding: 8px;
     grid-template-columns: 1fr auto;
+    gap: 8px 0;
   }
   .brand {
-    padding-left: 4px;
+    padding-left: 2px;
+    font-size: 14px;
   }
   .nav-pill {
     grid-column: 1/-1;
     grid-row: 2;
     width: 100%;
-    margin-top: 8px;
+    margin-top: 0;
   }
   .free-button {
     grid-column: 2;
     font-size: 0;
+    gap: 0;
+    padding: 0 2px;
+  }
+  .free-button span {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    line-height: 1;
+    background: rgba(255, 255, 255, .24);
+  }
+  .cloud {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .cloud-left {
+    left: -88px;
+    top: 392px;
+    opacity: .42;
+  }
+  .cloud-right {
+    right: -82px;
+    top: 430px;
+    opacity: .42;
   }
   .hero-content {
     position: relative;
     top: auto;
-    margin-top: 34px;
-    padding: 0 16px;
+    z-index: 5;
+    margin-top: 42px;
+    margin-bottom: 44px;
+    padding: 0 20px;
   }
   .hero-content h1 {
-    font-size: 44px;
+    font-size: 46px;
+    line-height: 1.02;
+  }
+  .collab-cursor {
+    right: -12px;
+    bottom: -20px;
+  }
+  .hero-subtitle {
+    max-width: 300px;
+    margin: 26px auto 22px;
+    font-size: 14px;
+    line-height: 1.45;
+    opacity: .95;
+    text-shadow: 0 1px 6px rgba(24, 68, 125, .22);
   }
   .count-orbit {
     display: none;
@@ -1351,35 +1395,57 @@ a {
     display: none;
   }
   .feature-strip {
-    height: 195px;
-    grid-template-columns: 1fr 110px;
-    padding: 0 16px;
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: auto;
+    grid-template-columns: 1fr auto;
+    gap: 16px 12px;
+    padding: 20px 16px 0;
+    align-items: center;
   }
   .strip-copy {
-    font-size: 12px;
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 13px;
+    gap: 2px;
   }
-  .dashboard-preview {
-    position: absolute;
-    width: 210px;
-    height: 142px;
-    left: 16px;
-    bottom: 0;
+  .strip-copy strong {
+    font-size: 16px;
   }
-  .dash-body {
-    grid-template-columns: 52px 1fr;
-  }
-  .dash-body aside {
-    font-size: 6px;
-  }
-  .chart {
-    gap: 6px;
+  .strip-copy span {
+    max-width: none;
+    opacity: .9;
   }
   .strip-award {
-    align-self: start;
-    margin-top: 50px;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin-top: 0;
   }
   .strip-award strong {
     font-size: 20px;
+  }
+  .dashboard-preview {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: 380px;
+    height: 165px;
+    left: auto;
+    bottom: auto;
+    margin: 0 auto;
+  }
+  .dash-body {
+    grid-template-columns: 82px 1fr;
+  }
+  .dash-body aside {
+    font-size: 9px;
+  }
+  .chart {
+    gap: 8px;
   }
   .install-strip {
     height: auto;
