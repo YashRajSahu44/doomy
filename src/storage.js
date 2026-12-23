@@ -1,5 +1,13 @@
 // Storage helper for Doomy Daily Consumption Tracker
 
+export const DEFAULT_BREAK_SETTINGS = {
+  enabled: true,
+  reelThreshold: 50,
+  minuteThreshold: 20,
+  mode: "both", // "reels" | "minutes" | "both"
+  snoozeMinutes: 5
+};
+
 export function getTodayDateString(d = new Date()) {
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -101,4 +109,76 @@ export async function recordWatchedVideo(platform, videoId) {
     });
   });
 }
+
+// --- Smart Break Reminder Storage ---
+
+export function createFreshBreakState(dateStr = getTodayDateString(), baselineCount = 0) {
+  return {
+    date: dateStr,
+    baselineCount,
+    activeSeconds: 0,
+    breakUntil: null,
+    snoozeUntil: null,
+    lastTriggerAt: null
+  };
+}
+
+export async function getBreakSettings() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get({ breakSettings: DEFAULT_BREAK_SETTINGS }, (result) => {
+      resolve({
+        ...DEFAULT_BREAK_SETTINGS,
+        ...(result.breakSettings || {})
+      });
+    });
+  });
+}
+
+export async function saveBreakSettings(patch) {
+  const current = await getBreakSettings();
+  const next = { ...current, ...patch };
+  return new Promise((resolve) => {
+    chrome.storage.local.set({ breakSettings: next }, () => resolve(next));
+  });
+}
+
+export async function getBreakState() {
+  const today = getTodayDateString();
+  return new Promise((resolve) => {
+    chrome.storage.local.get(["breakState"], (result) => {
+      const state = result.breakState;
+      if (!state || state.date !== today) {
+        const fresh = createFreshBreakState(today, 0);
+        // Preserve an active break across midnight
+        if (state && state.breakUntil && state.breakUntil > Date.now()) {
+          fresh.breakUntil = state.breakUntil;
+        }
+        resolve(fresh);
+        return;
+      }
+      resolve({
+        ...createFreshBreakState(today, 0),
+        ...state
+      });
+    });
+  });
+}
+
+export async function saveBreakState(patch) {
+  const current = await getBreakState();
+  const next = { ...current, ...patch };
+  return new Promise((resolve) => {
+    chrome.storage.local.set({ breakState: next }, () => resolve(next));
+  });
+}
+
+export async function resetBreakCycle() {
+  const today = getTodayDateString();
+  const todayStats = await getDailyStats(today);
+  const fresh = createFreshBreakState(today, todayStats.total || 0);
+  return new Promise((resolve) => {
+    chrome.storage.local.set({ breakState: fresh }, () => resolve(fresh));
+  });
+}
+
 

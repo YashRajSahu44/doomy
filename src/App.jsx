@@ -1,6 +1,22 @@
 import { useEffect, useState } from "react";
-import { getDailyStats, getWeeklyStats } from "./storage.js";
+import {
+  DEFAULT_BREAK_SETTINGS,
+  getBreakSettings,
+  getBreakState,
+  getDailyStats,
+  getWeeklyStats,
+  resetBreakCycle,
+  saveBreakSettings,
+  saveBreakState
+} from "./storage.js";
 import "./App.css";
+
+function formatRemaining(targetMs, nowMs) {
+  const secs = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 function App() {
   const [youtube, setYoutube] = useState(true);
@@ -9,6 +25,14 @@ function App() {
   const [todayStats, setTodayStats] = useState({ youtube: 0, instagram: 0, linkedin: 0, total: 0 });
   const [weeklyStats, setWeeklyStats] = useState([]);
   const [hoveredDay, setHoveredDay] = useState(null);
+  const [breakSettings, setBreakSettings] = useState(DEFAULT_BREAK_SETTINGS);
+  const [breakState, setBreakState] = useState({
+    baselineCount: 0,
+    activeSeconds: 0,
+    breakUntil: null,
+    snoozeUntil: null
+  });
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const refreshStats = async () => {
     try {
@@ -16,6 +40,19 @@ function App() {
       const weekly = await getWeeklyStats();
       setTodayStats(today);
       setWeeklyStats(weekly);
+    } catch {
+      // Chrome storage fallback if accessed in standard browser environment
+    }
+  };
+
+  const refreshBreakData = async () => {
+    try {
+      const [settings, state] = await Promise.all([
+        getBreakSettings(),
+        getBreakState()
+      ]);
+      setBreakSettings(settings);
+      setBreakState(state);
     } catch {
       // Chrome storage fallback if accessed in standard browser environment
     }
@@ -38,6 +75,7 @@ function App() {
     );
 
     refreshStats();
+    refreshBreakData();
 
     const handleStorageChange = (changes) => {
       if (changes.youtube !== undefined) {
@@ -52,6 +90,9 @@ function App() {
       if (changes.stats !== undefined) {
         refreshStats();
       }
+      if (changes.breakSettings !== undefined || changes.breakState !== undefined) {
+        refreshBreakData();
+      }
     };
 
     chrome.storage?.onChanged?.addListener(handleStorageChange);
@@ -59,6 +100,18 @@ function App() {
       chrome.storage?.onChanged?.removeListener(handleStorageChange);
     };
   }, []);
+
+  useEffect(() => {
+    const hasTimer =
+      (breakState.breakUntil && breakState.breakUntil > Date.now()) ||
+      (breakState.snoozeUntil && breakState.snoozeUntil > Date.now());
+    if (!hasTimer) return undefined;
+
+    const timer = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [breakState.breakUntil, breakState.snoozeUntil]);
 
   function toggleYouTube() {
     const newValue = !youtube;
@@ -77,6 +130,66 @@ function App() {
     setLinkedin(newValue);
     chrome.storage?.local?.set({ linkedin: newValue });
   }
+
+  async function updateBreakSetting(patch) {
+    const optimistic = { ...breakSettings, ...patch };
+    setBreakSettings(optimistic);
+    try {
+      const saved = await saveBreakSettings(patch);
+      setBreakSettings(saved);
+    } catch {
+      // Fallback in non-extension preview
+    }
+  }
+
+  function handleThresholdChange(field, rawValue) {
+    const parsed = parseInt(rawValue, 10);
+    if (Number.isNaN(parsed)) return;
+    const clamped = Math.max(1, Math.min(999, parsed));
+    updateBreakSetting({ [field]: clamped });
+  }
+
+  async function handleStartBreak(minutes) {
+    const breakUntil = Date.now() + minutes * 60 * 1000;
+    setNowMs(Date.now());
+    setBreakState((prev) => ({ ...prev, breakUntil, snoozeUntil: null }));
+    try {
+      await saveBreakState({ breakUntil, snoozeUntil: null, lastTriggerAt: Date.now() });
+    } catch {
+      // Fallback in non-extension preview
+    }
+  }
+
+  async function handleClearBreakOrSnooze() {
+    if (isBreakActive) {
+      try {
+        const fresh = await resetBreakCycle();
+        setBreakState(fresh);
+      } catch {
+        setBreakState((prev) => ({ ...prev, breakUntil: null, snoozeUntil: null, activeSeconds: 0 }));
+      }
+    } else {
+      setBreakState((prev) => ({ ...prev, snoozeUntil: null }));
+      try {
+        await saveBreakState({ snoozeUntil: null });
+      } catch {
+        // Fallback in non-extension preview
+      }
+    }
+  }
+
+  const isBreakActive = Boolean(breakState.breakUntil && breakState.breakUntil > nowMs);
+  const isSnoozed = !isBreakActive && Boolean(breakState.snoozeUntil && breakState.snoozeUntil > nowMs);
+  const cycleReels = Math.max(0, (todayStats.total || 0) - (breakState.baselineCount || 0));
+  const cycleMinutes = Math.floor((breakState.activeSeconds || 0) / 60);
+
+  const breakBadgeText = isBreakActive
+    ? `Break ${formatRemaining(breakState.breakUntil, nowMs)}`
+    : isSnoozed
+      ? `Snooze ${formatRemaining(breakState.snoozeUntil, nowMs)}`
+      : breakSettings.enabled
+        ? "On"
+        : "Off";
 
   const pad = (n) => String(n ?? 0).padStart(2, "0");
 
@@ -146,6 +259,115 @@ function App() {
           >
             <span></span>
           </button>
+        </div>
+      </div>
+
+      {/* Smart Break Reminder */}
+      <div className="tracker-section">
+        <div className="section-header">
+          <h2>Smart Break Reminder</h2>
+          <span className={`section-badge ${isBreakActive ? "badge-active" : ""}`}>
+            {breakBadgeText}
+          </span>
+        </div>
+
+        <div className="break-card">
+          <div className="break-toggle-row">
+            <div>
+              <h3>Break Popup</h3>
+              <p>Remind after custom reels or minutes</p>
+            </div>
+            <button
+              className={`toggle ${breakSettings.enabled ? "active" : ""}`}
+              onClick={() => updateBreakSetting({ enabled: !breakSettings.enabled })}
+              aria-label="Toggle Smart Break Reminder"
+            >
+              <span></span>
+            </button>
+          </div>
+
+          {breakSettings.enabled && (
+            <>
+              <div className="break-mode-row">
+                <span className="break-field-label">Trigger on</span>
+                <div className="mode-pills">
+                  {[
+                    { id: "both", label: "Either" },
+                    { id: "reels", label: "Reels" },
+                    { id: "minutes", label: "Minutes" }
+                  ].map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`mode-pill ${breakSettings.mode === option.id ? "active" : ""}`}
+                      onClick={() => updateBreakSetting({ mode: option.id })}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="break-thresholds">
+                <label className={`threshold-box ${breakSettings.mode === "minutes" ? "muted" : ""}`}>
+                  <span className="break-field-label">Reels Limit</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="999"
+                    value={breakSettings.reelThreshold}
+                    onChange={(e) => handleThresholdChange("reelThreshold", e.target.value)}
+                  />
+                </label>
+
+                <label className={`threshold-box ${breakSettings.mode === "reels" ? "muted" : ""}`}>
+                  <span className="break-field-label">Minutes Limit</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="999"
+                    value={breakSettings.minuteThreshold}
+                    onChange={(e) => handleThresholdChange("minuteThreshold", e.target.value)}
+                  />
+                </label>
+              </div>
+
+              <div className="break-progress-row">
+                <span>
+                  Session: <strong>{cycleReels}/{breakSettings.reelThreshold}</strong> reels
+                </span>
+                <span>
+                  <strong>{cycleMinutes}/{breakSettings.minuteThreshold}</strong> min
+                </span>
+              </div>
+
+              {isBreakActive || isSnoozed ? (
+                <button
+                  type="button"
+                  className="break-cancel-btn"
+                  onClick={handleClearBreakOrSnooze}
+                >
+                  {isBreakActive ? "End break early" : "Cancel snooze"}
+                </button>
+              ) : (
+                <div className="quick-break-row">
+                  <span className="break-field-label">Start break</span>
+                  <div className="quick-break-buttons">
+                    {[5, 10, 15].map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        className="quick-break-btn"
+                        onClick={() => handleStartBreak(mins)}
+                      >
+                        {mins}m
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
 

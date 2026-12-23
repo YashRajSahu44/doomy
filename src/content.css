@@ -107,3 +107,193 @@
     transform: scale(1);
   }
 }
+
+/* Smart Break Reminder Popup & Break Countdown Overlay */
+#doomy-break-popup,
+#doomy-break-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 24, 22, 0.72);
+  backdrop-filter: blur(6px);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+#doomy-break-overlay {
+  background: rgba(246, 242, 233, 0.96);
+}
+
+.doomy-break-card {
+  width: 100%;
+  max-width: 380px;
+  background: #f6f2e9;
+  color: #3d3d3b;
+  border: 4px solid #3d3d3b;
+  box-shadow: 8px 8px 0 #3d3d3b;
+  padding: 22px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.doomy-break-card--active {
+  text-align: center;
+  border-color: #3d3d3b;
+  background: #fcfaf5;
+}
+
+.doomy-break-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 2px dashed #3d3d3b;
+}
+
+.doomy-break-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doomy-break-badge {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: lowercase;
+  background: #3d3d3b;
+  color: #f6f2e9;
+  padding: 2px 7px;
+  letter-spacing: -0.2px;
+}
+
+.doomy-break-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  background: #7dd3fc;
+  color: #3d3d3b;
+  border: 2px solid #3d3d3b;
+  padding: 2px 7px;
+}
+
+.doomy-break-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d96b52;
+  border: 2px solid #3d3d3b;
+}
+
+.doomy-break-title {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #3d3d3b;
+}
+
+.doomy-break-message {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #3d3d3b;
+}
+
+.doomy-break-meta {
+  margin: 8px 0 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c6a65;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.doomy-break-duration-group {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px dashed #3d3d3b;
+}
+
+.doomy-break-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6c6a65;
+  margin-bottom: 10px;
+}
+
+.doomy-break-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.doomy-break-btn {
+  appearance: none;
+  background: #7dd3fc;
+  color: #3d3d3b;
+  border: 2.5px solid #3d3d3b;
+  box-shadow: 3px 3px 0 #3d3d3b;
+  padding: 10px 6px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  font-family: inherit;
+}
+
+.doomy-break-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #3d3d3b;
+}
+
+.doomy-break-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #3d3d3b;
+}
+
+.doomy-break-timer {
+  margin: 20px 0;
+  padding: 16px;
+  font-size: 44px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  background: #7dd3fc;
+  color: #3d3d3b;
+  border: 3px solid #3d3d3b;
+  box-shadow: 4px 4px 0 #3d3d3b;
+}
+
+.doomy-break-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.doomy-snooze-btn {
+  appearance: none;
+  width: 100%;
+  background: #fcfaf5;
+  color: #3d3d3b;
+  border: 2px solid #3d3d3b;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.doomy-snooze-btn:hover {
+  background: #ebe4d6;
+}

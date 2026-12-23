@@ -1,6 +1,7 @@
 // Video consumption tracker for YouTube Shorts and Instagram Reels
 import { recordWatchedVideo } from "./storage.js";
 import { onScreenBadge } from "./badge.js";
+import { breakReminder } from "./breakReminder.js";
 
 const VIEW_THRESHOLD_SECONDS = 1.5; // Minimum active watch time required
 const POLL_INTERVAL_MS = 500;
@@ -30,6 +31,9 @@ class ConsumptionTracker {
     // Initialize floating on-screen badge
     onScreenBadge.init(this.currentPlatform);
 
+    // Initialize smart break reminder
+    breakReminder.init(this.currentPlatform);
+
     // Listen to SPA navigation events
     window.addEventListener("yt-navigate-finish", () => this.handleNavigationChange());
     window.addEventListener("popstate", () => this.handleNavigationChange());
@@ -42,6 +46,7 @@ class ConsumptionTracker {
     this.currentId = null;
     this.playbackSeconds = 0;
     onScreenBadge.updateVisibility();
+    breakReminder.syncOverlayState();
   }
 
   startTracking() {
@@ -257,6 +262,9 @@ class ConsumptionTracker {
       this.playbackSeconds = 0;
     }
 
+    // Track active short-form viewing time toward break reminder threshold
+    breakReminder.recordActiveTime(POLL_INTERVAL_MS / 1000);
+
     // Prevent counting again if already recorded in this session
     if (this.sessionCounted.has(sessionKey)) {
       return;
@@ -270,6 +278,7 @@ class ConsumptionTracker {
       recordWatchedVideo(platform, id).then((recorded) => {
         if (recorded) {
           onScreenBadge.increment();
+          breakReminder.onVideoCounted();
         }
       });
     }
