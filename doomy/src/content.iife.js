@@ -111,120 +111,120 @@ function blockInstagram() {
 
 
   // Direct Reel
-  if (
-    window.location.pathname.startsWith("/reels/") ||
-    window.location.pathname.startsWith("/reel/")
-  ) {
-    showBlockedScreen("Instagram Reels");
-    silenceMedia();
-  } else {
-    removeBlockedScreen();
+    if (
+      window.location.pathname.startsWith("/reels/") ||
+      window.location.pathname.startsWith("/reel/")
+    ) {
+      showBlockedScreen("Instagram Reels");
+      silenceMedia();
+    } else {
+      removeBlockedScreen();
+    }
+
   }
 
-}
 
 
+  // LinkedIn
 
-// LinkedIn
 
+  function blockLinkedIn() {
+    const posts = document.querySelectorAll(
+      '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"], main .scaffold-finite-scroll__content, main [data-testid="mainFeed"], main [role="list"]'
+    );
 
-function blockLinkedIn() {
-  const posts = document.querySelectorAll(
-    '[data-view-name="feed-full-update"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-id^="urn:li:activity:"], main .scaffold-finite-scroll__content, main [data-testid="mainFeed"], main [role="list"]'
-  );
+    if (!settings.linkedin) {
+      posts.forEach((post) => {
+        if (post.style.display === "none") {
+          post.style.display = "";
+        }
+      });
+      removeBlockedScreen();
+      return;
+    }
 
-  if (!settings.linkedin) {
+    // Hide feed posts and main feed containers across both legacy and modern LinkedIn DOMs
     posts.forEach((post) => {
-      if (post.style.display === "none") {
-        post.style.display = "";
+      post.style.display = "none";
+    });
+
+    // Direct post URL
+    const pathname = window.location.pathname;
+    if (pathname.startsWith("/posts/") || pathname.startsWith("/feed/update/")) {
+      showBlockedScreen("LinkedIn Posts");
+      silenceMedia();
+    } else {
+      removeBlockedScreen();
+    }
+
+  }
+
+
+
+  // Media silencing while blocked
+
+
+  function silenceMedia() {
+    document.querySelectorAll("video, audio").forEach((media) => {
+      try {
+        if (media.dataset.doomyPrevMuted === undefined) {
+          media.dataset.doomyPrevMuted = String(media.muted);
+        }
+        media.muted = true;
+        if (!media.paused) {
+          media.pause();
+        }
+        if (!media.dataset.doomyGuard) {
+          media.dataset.doomyGuard = "1";
+          media.addEventListener("play", () => {
+            if (document.querySelector("#focusfeed-block")) {
+              media.muted = true;
+              media.pause();
+            }
+          });
+        }
+      } catch {
+        // Ignore cross-origin or restricted playback errors
       }
     });
-    removeBlockedScreen();
-    return;
   }
 
-  // Hide feed posts and main feed containers across both legacy and modern LinkedIn DOMs
-  posts.forEach((post) => {
-    post.style.display = "none";
-  });
-
-  // Direct post URL
-  const pathname = window.location.pathname;
-  if (pathname.startsWith("/posts/") || pathname.startsWith("/feed/update/")) {
-    showBlockedScreen("LinkedIn Posts");
-    silenceMedia();
-  } else {
-    removeBlockedScreen();
+  function restoreMedia() {
+    document.querySelectorAll("video, audio").forEach((media) => {
+      try {
+        if (media.dataset.doomyPrevMuted !== undefined) {
+          media.muted = media.dataset.doomyPrevMuted === "true";
+          delete media.dataset.doomyPrevMuted;
+        }
+      } catch {
+        // Ignore cross-origin or restricted playback errors
+      }
+    });
   }
 
-}
-
-
-
-// Media silencing while blocked
-
-
-function silenceMedia() {
-  document.querySelectorAll("video, audio").forEach((media) => {
-    try {
-      if (media.dataset.doomyPrevMuted === undefined) {
-        media.dataset.doomyPrevMuted = String(media.muted);
-      }
-      media.muted = true;
-      if (!media.paused) {
-        media.pause();
-      }
-      if (!media.dataset.doomyGuard) {
-        media.dataset.doomyGuard = "1";
-        media.addEventListener("play", () => {
-          if (document.querySelector("#focusfeed-block")) {
-            media.muted = true;
-            media.pause();
-          }
-        });
-      }
-    } catch {
-      // Ignore cross-origin or restricted playback errors
+  function removeBlockedScreen() {
+    const blockOverlay = document.querySelector("#focusfeed-block");
+    if (blockOverlay) {
+      blockOverlay.remove();
+      restoreMedia();
     }
-  });
-}
+  }
 
-function restoreMedia() {
-  document.querySelectorAll("video, audio").forEach((media) => {
-    try {
-      if (media.dataset.doomyPrevMuted !== undefined) {
-        media.muted = media.dataset.doomyPrevMuted === "true";
-        delete media.dataset.doomyPrevMuted;
-      }
-    } catch {
-      // Ignore cross-origin or restricted playback errors
+
+  // Block screen
+
+
+  function showBlockedScreen(type) {
+
+    if (document.querySelector("#focusfeed-block")) {
+      return;
     }
-  });
-}
 
-function removeBlockedScreen() {
-  const blockOverlay = document.querySelector("#focusfeed-block");
-  if (blockOverlay) {
-    blockOverlay.remove();
-    restoreMedia();
-  }
-}
+    const overlay = document.createElement("div");
 
+    overlay.id = "focusfeed-block";
 
-// Block screen
-
-
-function showBlockedScreen(type) {
-
-  if (document.querySelector("#focusfeed-block")) {
-    return;
-  }
-
-  const overlay = document.createElement("div");
-
-  overlay.id = "focusfeed-block";
-
-  overlay.innerHTML = `
+    overlay.innerHTML = `
     <div>
       <h1>FocusFeed</h1>
 
@@ -236,80 +236,80 @@ function showBlockedScreen(type) {
     </div>
   `;
 
-  document.body.appendChild(overlay);
-  silenceMedia();
+    document.body.appendChild(overlay);
+    silenceMedia();
 
-}
-
-
-// Start
-
-
-function startBlocking() {
-
-  if (
-    window.location.hostname.includes("youtube.com")
-  ) {
-    blockYouTube();
   }
 
-  if (
-    window.location.hostname.includes("instagram.com")
-  ) {
-    blockInstagram();
-  }
 
-  if (
-    window.location.hostname.includes("linkedin.com")
-  ) {
-    blockLinkedIn();
-  }
-
-}
+  // Start
 
 
+  function startBlocking() {
 
-// Detect dynamically loaded content
-
-
-const observer = new MutationObserver(() => {
-
-  startBlocking();
-
-});
-
-
-if (document.body) {
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-} else {
-  document.addEventListener("DOMContentLoaded", () => {
-    if (document.body) {
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true
-      });
+    if (
+      window.location.hostname.includes("youtube.com")
+    ) {
+      blockYouTube();
     }
+
+    if (
+      window.location.hostname.includes("instagram.com")
+    ) {
+      blockInstagram();
+    }
+
+    if (
+      window.location.hostname.includes("linkedin.com")
+    ) {
+      blockLinkedIn();
+    }
+
+  }
+
+
+
+  // Detect dynamically loaded content
+
+
+  const observer = new MutationObserver(() => {
+
+    startBlocking();
+
   });
-}
 
 
-
-//
-
-
-chrome.storage.onChanged.addListener((changes) => {
-
-  if (changes.youtube) {
-    settings.youtube = changes.youtube.newValue;
+  if (document.body) {
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  } else {
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.body) {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      }
+    });
   }
 
-  if (changes.instagram) {
-    settings.instagram = changes.instagram.newValue;
-  }
 
-  startBlocking();
 
-});
+  //
+
+
+  chrome.storage.onChanged.addListener((changes) => {
+
+    if (changes.youtube) {
+      settings.youtube = changes.youtube.newValue;
+    }
+
+    if (changes.instagram) {
+      settings.instagram = changes.instagram.newValue;
+    }
+
+    startBlocking();
+
+  });
