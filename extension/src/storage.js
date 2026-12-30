@@ -115,50 +115,40 @@ export function normalizeBreakState(state, today = getTodayDateString()) {
 
 export async function getAllPopupData() {
   const today = getTodayDateString();
-  const fallback = {
-    youtube: true,
-    instagram: true,
-    linkedin: true,
-    stats: {},
-    todayStats: extractDailyStats({}, today),
-    breakSettings: { ...DEFAULT_BREAK_SETTINGS },
-    breakState: createFreshBreakState(today, 0),
-    guiltSettings: { ...DEFAULT_GUILT_SETTINGS },
-    theme: DEFAULT_THEME
-  };
-  return safeStorageGet(
-    {
-      youtube: true,
-      instagram: true,
-      linkedin: true,
-      stats: {},
-      breakSettings: DEFAULT_BREAK_SETTINGS,
-      breakState: null,
-      guiltSettings: DEFAULT_GUILT_SETTINGS,
-      theme: DEFAULT_THEME
-    },
-    fallback,
-    (result) => {
-      const stats = result.stats || {};
-      return {
-        youtube: result.youtube,
-        instagram: result.instagram,
-        linkedin: result.linkedin,
-        stats,
-        todayStats: extractDailyStats(stats, today),
-        breakSettings: {
-          ...DEFAULT_BREAK_SETTINGS,
-          ...(result.breakSettings || {})
-        },
-        breakState: normalizeBreakState(result.breakState, today),
-        guiltSettings: {
-          ...DEFAULT_GUILT_SETTINGS,
-          ...(result.guiltSettings || {})
-        },
-        theme: result.theme === "dark" ? "dark" : "light"
-      };
+  if (!isExtensionContextValid()) {
+    throw new Error("Extension storage is unavailable. Try reloading Doomy.");
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      chrome.storage.local.get(null, (raw) => {
+        if (chrome.runtime?.lastError) {
+          reject(new Error(chrome.runtime.lastError.message || "Storage read failed"));
+          return;
+        }
+        const result = raw || {};
+        const stats = result.stats || {};
+        resolve({
+          youtube: result.youtube !== undefined ? result.youtube : true,
+          instagram: result.instagram !== undefined ? result.instagram : true,
+          linkedin: result.linkedin !== undefined ? result.linkedin : true,
+          stats,
+          todayStats: extractDailyStats(stats, today),
+          breakSettings: {
+            ...DEFAULT_BREAK_SETTINGS,
+            ...(result.breakSettings || {})
+          },
+          breakState: normalizeBreakState(result.breakState, today),
+          guiltSettings: {
+            ...DEFAULT_GUILT_SETTINGS,
+            ...(result.guiltSettings || {})
+          },
+          theme: result.theme === "dark" ? "dark" : "light"
+        });
+      });
+    } catch (err) {
+      reject(err);
     }
-  );
+  });
 }
 
 export async function getDailyStats(dateStr = getTodayDateString()) {
