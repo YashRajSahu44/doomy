@@ -32,7 +32,21 @@ const GUILT_MESSAGES = [
   "Kitna scroll karega bhai, neeche kuch nahi hai",
   "Bas ek aur… haan haan sab jaante hain",
   "Plot twist: your goals miss you",
-  "Isse accha ek chapter khatam ho jaata"
+  "Isse accha ek chapter khatam ho jaata",
+  "kyu nahi ho rahi padhai?",
+  "reels ke bich padhai break bhi liya kar",
+  "your future self here \"Mat kar lala\"",
+  "its my last you said minutes ago",
+  "Thoda sharam kar, tab band kar",
+  "Neeche sirf aur time waste hai bhai",
+  "Your screen time report is crying rn",
+  "Sapne bade hain, focus kahaan hai?",
+  "Bro forgot why they opened this tab",
+  "2 minute ka break 2 ghante ka ban gaya",
+  "Syllabus dekh ke dar nahi lagta?",
+  "Reel khatam, time khatam, kaam baaki",
+  "Still scrolling? Bold strategy.",
+  "Kal regret mat karna bhai, abhi band kar"
 ];
 
 const AUTO_HIDE_MS = 4500;
