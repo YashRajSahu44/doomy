@@ -1,11 +1,11 @@
 // Video consumption tracker for YouTube Shorts and Instagram Reels
-import { recordWatchedVideo } from "./storage.js";
+import { isExtensionContextValid, recordWatchedVideo } from "./storage.js";
 import { onScreenBadge } from "./badge.js";
 import { breakReminder } from "./breakReminder.js";
 import { guiltMode } from "./guiltMode.js";
 
 const VIEW_THRESHOLD_SECONDS = 1.5; // Minimum active watch time required
-const POLL_INTERVAL_MS = 500;
+const POLL_INTERVAL_MS = 1000;
 
 class ConsumptionTracker {
   constructor() {
@@ -63,6 +63,16 @@ class ConsumptionTracker {
   }
 
   checkPlayback() {
+    if (!isExtensionContextValid()) {
+      if (this.pollTimer) {
+        clearInterval(this.pollTimer);
+        this.pollTimer = null;
+      }
+      return;
+    }
+
+    if (document.hidden) return;
+
     if (this.currentPlatform === "youtube") {
       this.checkYouTubeShorts();
     } else if (this.currentPlatform === "instagram") {
@@ -283,12 +293,14 @@ class ConsumptionTracker {
     // Check if watch threshold has been reached (at least 2.5s)
     if (this.playbackSeconds >= VIEW_THRESHOLD_SECONDS) {
       this.sessionCounted.add(sessionKey);
-      recordWatchedVideo(platform, id).then((recorded) => {
-        if (recorded) {
-          onScreenBadge.increment();
-          breakReminder.onVideoCounted();
-        }
-      });
+      recordWatchedVideo(platform, id)
+        .then((recorded) => {
+          if (recorded) {
+            onScreenBadge.increment();
+            breakReminder.onVideoCounted();
+          }
+        })
+        .catch(() => {});
     }
   }
 }

@@ -8,5 +8,5 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #ffffff;
+  background-color: var(--bg-cream, #f6f2e9);
 }

@@ -1,4 +1,5 @@
 import { tracker } from "./tracker.js";
+import { applyThemeToEl, DEFAULT_THEME, isExtensionContextValid } from "./storage.js";
 
 // Initialize daily consumption tracking
 tracker.init();
@@ -9,11 +10,17 @@ let settings = {
   linkedin: true
 };
 
+let currentTheme = DEFAULT_THEME;
 
 //
-chrome.storage.local.get(settings, (result) => {
-
-  settings = result;
+chrome.storage.local.get({ ...settings, theme: DEFAULT_THEME }, (result) => {
+  settings = {
+    youtube: result.youtube,
+    instagram: result.instagram,
+    linkedin: result.linkedin
+  };
+  currentTheme = result.theme === "dark" ? "dark" : "light";
+  applyThemeToEl(document.querySelector("#focusfeed-block"), currentTheme);
 
   startBlocking();
 
@@ -23,6 +30,10 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.youtube !== undefined) settings.youtube = changes.youtube.newValue;
   if (changes.instagram !== undefined) settings.instagram = changes.instagram.newValue;
   if (changes.linkedin !== undefined) settings.linkedin = changes.linkedin.newValue;
+  if (changes.theme !== undefined) {
+    currentTheme = changes.theme.newValue === "dark" ? "dark" : "light";
+    applyThemeToEl(document.querySelector("#focusfeed-block"), currentTheme);
+  }
   startBlocking();
 });
 
@@ -57,10 +68,9 @@ function blockYouTube() {
       link.closest("ytd-grid-video-renderer") ||
       link.closest("ytd-reel-item-renderer");
 
-    if (container) {
-      container.style.display = "none";
-    } else {
-      link.style.display = "none";
+    const target = container || link;
+    if (target.style.display !== "none") {
+      target.style.display = "none";
     }
 
   });
@@ -99,12 +109,9 @@ function blockInstagram() {
 
   links.forEach((link) => {
 
-    const article = link.closest("article");
-
-    if (article) {
-      article.style.display = "none";
-    } else {
-      link.style.display = "none";
+    const target = link.closest("article") || link;
+    if (target.style.display !== "none") {
+      target.style.display = "none";
     }
 
   });
@@ -145,7 +152,9 @@ function blockInstagram() {
 
     // Hide feed posts and main feed containers across both legacy and modern LinkedIn DOMs
     posts.forEach((post) => {
-      post.style.display = "none";
+      if (post.style.display !== "none") {
+        post.style.display = "none";
+      }
     });
 
     // Direct post URL
@@ -203,7 +212,7 @@ function blockInstagram() {
   }
 
   function removeBlockedScreen() {
-    const blockOverlay = document.querySelector("#focusfeed-block");
+    const blockOverlay = document.getElementById("focusfeed-block");
     if (blockOverlay) {
       blockOverlay.remove();
       restoreMedia();
@@ -237,6 +246,7 @@ function blockInstagram() {
   `;
 
     document.body.appendChild(overlay);
+    applyThemeToEl(overlay, currentTheme);
     silenceMedia();
 
   }
@@ -269,13 +279,37 @@ function blockInstagram() {
 
 
 
-  // Detect dynamically loaded content
+  // Detect dynamically loaded content (single clean throttle to avoid lag on heavy SPAs)
 
+  let blockDebounceTimer = null;
+
+  function scheduleBlocking() {
+    if (!isExtensionContextValid()) {
+      observer.disconnect();
+      if (blockDebounceTimer) {
+        clearTimeout(blockDebounceTimer);
+        blockDebounceTimer = null;
+      }
+      return;
+    }
+
+    if (document.hidden) return;
+
+    if (blockDebounceTimer) return;
+    blockDebounceTimer = setTimeout(() => {
+      blockDebounceTimer = null;
+      startBlocking();
+    }, 300);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && isExtensionContextValid()) {
+      startBlocking();
+    }
+  });
 
   const observer = new MutationObserver(() => {
-
-    startBlocking();
-
+    scheduleBlocking();
   });
 
 
@@ -294,22 +328,3 @@ function blockInstagram() {
       }
     });
   }
-
-
-
-  //
-
-
-  chrome.storage.onChanged.addListener((changes) => {
-
-    if (changes.youtube) {
-      settings.youtube = changes.youtube.newValue;
-    }
-
-    if (changes.instagram) {
-      settings.instagram = changes.instagram.newValue;
-    }
-
-    startBlocking();
-
-  });

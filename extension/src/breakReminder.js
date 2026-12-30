@@ -1,9 +1,13 @@
 // Smart Break Reminder for Doomy
 import {
+  applyThemeToEl,
   DEFAULT_BREAK_SETTINGS,
+  DEFAULT_THEME,
   getBreakSettings,
   getBreakState,
   getDailyStats,
+  getTheme,
+  isExtensionContextValid,
   resetBreakCycle,
   saveBreakState
 } from "./storage.js";
@@ -27,6 +31,7 @@ class SmartBreakReminder {
     this.breakOverlayEl = null;
     this.tickTimer = null;
     this.initialized = false;
+    this.theme = DEFAULT_THEME;
   }
 
   async init(platform) {
@@ -67,6 +72,11 @@ class SmartBreakReminder {
       if (changes.stats) {
         this.evaluate();
       }
+      if (changes.theme) {
+        this.theme = changes.theme.newValue === "dark" ? "dark" : "light";
+        applyThemeToEl(this.popupEl, this.theme);
+        applyThemeToEl(this.breakOverlayEl, this.theme);
+      }
     });
 
     this.startLoop();
@@ -75,12 +85,14 @@ class SmartBreakReminder {
 
   async load() {
     try {
-      const [settings, state] = await Promise.all([
+      const [settings, state, theme] = await Promise.all([
         getBreakSettings(),
-        getBreakState()
+        getBreakState(),
+        getTheme()
       ]);
       this.settings = settings;
       this.state = state;
+      this.theme = theme;
       this.pendingSeconds = 0;
     } catch {
       // Storage unavailable fallback
@@ -131,6 +143,18 @@ class SmartBreakReminder {
   }
 
   onTick() {
+    if (!isExtensionContextValid()) {
+      if (this.tickTimer) {
+        clearInterval(this.tickTimer);
+        this.tickTimer = null;
+      }
+      return;
+    }
+
+    if (document.hidden && !this.isBreakActive()) {
+      return;
+    }
+
     if (this.isBreakActive()) {
       this.pauseVideos();
       this.updateBreakCountdown();
@@ -329,6 +353,7 @@ class SmartBreakReminder {
 
     document.body.appendChild(overlay);
     this.popupEl = overlay;
+    applyThemeToEl(this.popupEl, this.theme);
     this.pauseVideos();
   }
 
@@ -426,9 +451,11 @@ class SmartBreakReminder {
 
         document.body.appendChild(overlay);
         this.breakOverlayEl = overlay;
+        applyThemeToEl(this.breakOverlayEl, this.theme);
       }
     }
 
+    applyThemeToEl(this.breakOverlayEl, this.theme);
     this.updateBreakCountdown();
   }
 

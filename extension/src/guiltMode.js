@@ -1,5 +1,11 @@
 // Guilt Mode: funny scroll-by-scroll pop-up reminders for YouTube Shorts & Instagram Reels
-import { DEFAULT_GUILT_SETTINGS, getGuiltSettings } from "./storage.js";
+import {
+  applyThemeToEl,
+  DEFAULT_GUILT_SETTINGS,
+  DEFAULT_THEME,
+  getGuiltSettings,
+  getTheme
+} from "./storage.js";
 
 const FIRST_MESSAGE_INSTAGRAM = "Aaj kitni reels dekhne ka man hai?";
 const FIRST_MESSAGE_YOUTUBE = "Aaj kitne shorts dekhne ka man hai?";
@@ -35,6 +41,7 @@ class GuiltMode {
     this.seenIds = new Set();
     this.lastMessageIndex = -1;
     this.initialized = false;
+    this.theme = DEFAULT_THEME;
   }
 
   async init(platform) {
@@ -65,14 +72,24 @@ class GuiltMode {
           this.hide();
         }
       }
+      if (changes.theme) {
+        this.theme = changes.theme.newValue === "dark" ? "dark" : "light";
+        applyThemeToEl(this.popupEl, this.theme);
+      }
     });
   }
 
   async loadSettings() {
     try {
-      this.settings = await getGuiltSettings();
+      const [settings, theme] = await Promise.all([
+        getGuiltSettings(),
+        getTheme()
+      ]);
+      this.settings = settings;
+      this.theme = theme;
     } catch {
       this.settings = { ...DEFAULT_GUILT_SETTINGS };
+      this.theme = DEFAULT_THEME;
     }
   }
 
@@ -169,6 +186,7 @@ class GuiltMode {
 
     document.body.appendChild(toast);
     this.popupEl = toast;
+    applyThemeToEl(this.popupEl, this.theme);
 
     this.hideTimer = setTimeout(() => {
       this.hide();

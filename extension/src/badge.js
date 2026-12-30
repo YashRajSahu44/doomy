@@ -1,5 +1,5 @@
 // Floating on-screen counter badge for Instagram Reels & YouTube Shorts
-import { getDailyStats } from "./storage.js";
+import { applyThemeToEl, DEFAULT_THEME, getDailyStats, getTheme } from "./storage.js";
 
 class OnScreenBadge {
   constructor() {
@@ -7,6 +7,7 @@ class OnScreenBadge {
     this.countEl = null;
     this.platform = null;
     this.currentCount = 0;
+    this.theme = DEFAULT_THEME;
   }
 
   async init(platform) {
@@ -20,11 +21,21 @@ class OnScreenBadge {
 
     this.render();
     await this.refresh();
+    try {
+      this.theme = await getTheme();
+      applyThemeToEl(this.badgeEl, this.theme);
+    } catch {
+      // Storage unavailable fallback
+    }
 
     // Listen to storage changes to sync in real-time
     chrome.storage?.onChanged?.addListener((changes) => {
       if (changes.stats) {
         this.refresh();
+      }
+      if (changes.theme) {
+        this.theme = changes.theme.newValue === "dark" ? "dark" : "light";
+        applyThemeToEl(this.badgeEl, this.theme);
       }
     });
 
@@ -85,6 +96,7 @@ class OnScreenBadge {
     document.body.appendChild(badge);
     this.badgeEl = badge;
     this.countEl = badge.querySelector(".doomy-badge-count");
+    applyThemeToEl(this.badgeEl, this.theme);
 
     this.updateVisibility();
   }

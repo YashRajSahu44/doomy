@@ -118,8 +118,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(24, 24, 22, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(24, 24, 22, 0.82);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   box-sizing: border-box;
 }
@@ -411,4 +410,155 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+/* --- Dark Theme for Injected Overlays & Floating Badge --- */
+#doomy-floating-badge,
+#doomy-break-popup .doomy-break-card,
+#doomy-break-overlay .doomy-break-card,
+#doomy-guilt-popup,
+#focusfeed-block {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#focusfeed-block[data-doomy-theme="dark"] {
+  background: #18181b;
+  color: #e4e4e7;
+}
+
+#focusfeed-block[data-doomy-theme="dark"] small {
+  color: #a1a1aa;
+}
+
+#doomy-floating-badge[data-doomy-theme="dark"] {
+  background: #18181b;
+  color: #e4e4e7;
+  border-color: #e4e4e7;
+  box-shadow: 2px 2px 0 #e4e4e7;
+}
+
+#doomy-floating-badge[data-doomy-theme="dark"]:hover {
+  box-shadow: 3px 3px 0 #e4e4e7;
+}
+
+#doomy-floating-badge[data-doomy-theme="dark"] .doomy-badge-logo,
+#doomy-floating-badge[data-doomy-theme="dark"] .doomy-badge-count {
+  background: #38bdf8;
+  color: #111827;
+  border-color: #e4e4e7;
+}
+
+#doomy-floating-badge[data-doomy-theme="dark"] .doomy-badge-label {
+  color: #a1a1aa;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] {
+  background: rgba(9, 9, 11, 0.8);
+}
+
+#doomy-break-overlay[data-doomy-theme="dark"] {
+  background: rgba(24, 24, 27, 0.96);
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-card,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-card {
+  background: #18181b;
+  color: #e4e4e7;
+  border-color: #e4e4e7;
+  box-shadow: 8px 8px 0 #e4e4e7;
+}
+
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-card--active {
+  background: #222226;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-header,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-header,
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-duration-group {
+  border-color: #52525b;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-badge,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-badge {
+  background: #e4e4e7;
+  color: #18181b;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-tag,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-tag,
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-btn,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-timer {
+  background: #38bdf8;
+  color: #111827;
+  border-color: #e4e4e7;
+  box-shadow: 3px 3px 0 #e4e4e7;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-tag,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-tag {
+  box-shadow: none;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-dot,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-dot {
+  border-color: #e4e4e7;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-title,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-title,
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-message,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-break-message {
+  color: #e4e4e7;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-meta,
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-break-label {
+  color: #a1a1aa;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-close-btn,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-close-btn {
+  border-color: #e4e4e7;
+  box-shadow: 3px 3px 0 #e4e4e7;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-snooze-btn,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-snooze-btn {
+  background: #222226;
+  color: #e4e4e7;
+  border-color: #e4e4e7;
+}
+
+#doomy-break-popup[data-doomy-theme="dark"] .doomy-snooze-btn:hover,
+#doomy-break-overlay[data-doomy-theme="dark"] .doomy-snooze-btn:hover {
+  background: #2e2e33;
+}
+
+#doomy-guilt-popup[data-doomy-theme="dark"] {
+  background: #18181b;
+  color: #e4e4e7;
+  border-color: #e4e4e7;
+  box-shadow: 5px 5px 0 #e4e4e7;
+}
+
+#doomy-guilt-popup[data-doomy-theme="dark"] .doomy-guilt-header {
+  border-color: #52525b;
+}
+
+#doomy-guilt-popup[data-doomy-theme="dark"] .doomy-guilt-badge {
+  background: #e4e4e7;
+  color: #18181b;
+}
+
+#doomy-guilt-popup[data-doomy-theme="dark"] .doomy-guilt-tag {
+  border-color: #e4e4e7;
+  color: #111827;
+}
+
+#doomy-guilt-popup[data-doomy-theme="dark"] .doomy-guilt-close {
+  color: #e4e4e7;
+}
+
+#doomy-guilt-popup[data-doomy-theme="dark"] .doomy-guilt-message {
+  color: #e4e4e7;
 }

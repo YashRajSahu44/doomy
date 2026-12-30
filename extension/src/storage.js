@@ -12,6 +12,50 @@ export const DEFAULT_GUILT_SETTINGS = {
   enabled: true
 };
 
+export const DEFAULT_THEME = "light";
+
+export function isExtensionContextValid() {
+  try {
+    return Boolean(typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id && chrome.storage?.local);
+  } catch {
+    return false;
+  }
+}
+
+function safeStorageGet(keys, fallback, onSuccess) {
+  if (!isExtensionContextValid()) {
+    return Promise.resolve(fallback);
+  }
+  return new Promise((resolve) => {
+    try {
+      chrome.storage.local.get(keys, (result) => {
+        if (!isExtensionContextValid()) {
+          resolve(fallback);
+          return;
+        }
+        resolve(onSuccess(result || {}));
+      });
+    } catch {
+      resolve(fallback);
+    }
+  });
+}
+
+function safeStorageSet(data, returnValue) {
+  if (!isExtensionContextValid()) {
+    return Promise.resolve(returnValue);
+  }
+  return new Promise((resolve) => {
+    try {
+      chrome.storage.local.set(data, () => {
+        resolve(returnValue);
+      });
+    } catch {
+      resolve(returnValue);
+    }
+  });
+}
+
 export function getTodayDateString(d = new Date()) {
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -25,92 +69,167 @@ export function formatDayLabel(dateStr) {
   return date.toLocaleDateString(undefined, { weekday: "short" });
 }
 
-export async function getDailyStats(dateStr = getTodayDateString()) {
-  return new Promise((resolve) => {
-    chrome.storage.local.get(["stats"], (result) => {
-      const stats = result.stats || {};
-      const dayStats = stats[dateStr] || { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
-      resolve(dayStats);
+export function extractDailyStats(stats = {}, dateStr = getTodayDateString()) {
+  return stats[dateStr] || { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
+}
+
+export function extractWeeklyStats(stats = {}, endDate = new Date()) {
+  const days = [];
+  const todayStr = getTodayDateString(endDate);
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(endDate);
+    d.setDate(d.getDate() - i);
+    const dStr = getTodayDateString(d);
+    const dayStat = stats[dStr] || { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
+
+    days.push({
+      date: dStr,
+      label: formatDayLabel(dStr),
+      youtube: dayStat.youtube || 0,
+      instagram: dayStat.instagram || 0,
+      linkedin: dayStat.linkedin || 0,
+      total: dayStat.total || 0,
+      isToday: dStr === todayStr
     });
-  });
+  }
+
+  return days;
+}
+
+export function normalizeBreakState(state, today = getTodayDateString()) {
+  if (!state || state.date !== today) {
+    const fresh = createFreshBreakState(today, 0);
+    if (state && state.breakUntil && state.breakUntil > Date.now()) {
+      fresh.breakUntil = state.breakUntil;
+    }
+    return fresh;
+  }
+  return {
+    ...createFreshBreakState(today, 0),
+    ...state
+  };
+}
+
+export async function getAllPopupData() {
+  const today = getTodayDateString();
+  const fallback = {
+    youtube: true,
+    instagram: true,
+    linkedin: true,
+    todayStats: extractDailyStats({}, today),
+    weeklyStats: extractWeeklyStats({}),
+    breakSettings: { ...DEFAULT_BREAK_SETTINGS },
+    breakState: createFreshBreakState(today, 0),
+    guiltSettings: { ...DEFAULT_GUILT_SETTINGS },
+    theme: DEFAULT_THEME
+  };
+  return safeStorageGet(
+    {
+      youtube: true,
+      instagram: true,
+      linkedin: true,
+      stats: {},
+      breakSettings: DEFAULT_BREAK_SETTINGS,
+      breakState: null,
+      guiltSettings: DEFAULT_GUILT_SETTINGS,
+      theme: DEFAULT_THEME
+    },
+    fallback,
+    (result) => {
+      const stats = result.stats || {};
+      return {
+        youtube: result.youtube,
+        instagram: result.instagram,
+        linkedin: result.linkedin,
+        todayStats: extractDailyStats(stats, today),
+        weeklyStats: extractWeeklyStats(stats),
+        breakSettings: {
+          ...DEFAULT_BREAK_SETTINGS,
+          ...(result.breakSettings || {})
+        },
+        breakState: normalizeBreakState(result.breakState, today),
+        guiltSettings: {
+          ...DEFAULT_GUILT_SETTINGS,
+          ...(result.guiltSettings || {})
+        },
+        theme: result.theme === "dark" ? "dark" : "light"
+      };
+    }
+  );
+}
+
+export async function getDailyStats(dateStr = getTodayDateString()) {
+  return safeStorageGet(["stats"], extractDailyStats({}, dateStr), (result) =>
+    extractDailyStats(result.stats || {}, dateStr)
+  );
 }
 
 export async function getWeeklyStats(endDate = new Date()) {
-  return new Promise((resolve) => {
-    chrome.storage.local.get(["stats"], (result) => {
-      const stats = result.stats || {};
-      const days = [];
-      const todayStr = getTodayDateString(endDate);
-
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(endDate);
-        d.setDate(d.getDate() - i);
-        const dStr = getTodayDateString(d);
-        const dayStat = stats[dStr] || { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
-
-        days.push({
-          date: dStr,
-          label: formatDayLabel(dStr),
-          youtube: dayStat.youtube || 0,
-          instagram: dayStat.instagram || 0,
-          linkedin: dayStat.linkedin || 0,
-          total: dayStat.total || 0,
-          isToday: dStr === todayStr
-        });
-      }
-
-      resolve(days);
-    });
-  });
+  return safeStorageGet(["stats"], extractWeeklyStats({}, endDate), (result) =>
+    extractWeeklyStats(result.stats || {}, endDate)
+  );
 }
 
 export async function recordWatchedVideo(platform, videoId) {
-  if (!platform || !videoId) return false;
+  if (!platform || !videoId || !isExtensionContextValid()) return false;
 
   const today = getTodayDateString();
   const itemKey = `${platform}:${videoId}`;
 
   return new Promise((resolve) => {
-    chrome.storage.local.get(["stats", "watchedHistory"], (result) => {
-      const stats = result.stats || {};
-      let watchedHistory = result.watchedHistory || { date: today, ids: [] };
-
-      // Rollover at midnight if date changed
-      if (watchedHistory.date !== today) {
-        watchedHistory = { date: today, ids: [] };
-      }
-
-      // Avoid counting duplicate video on the same day
-      if (watchedHistory.ids.includes(itemKey)) {
-        resolve(false);
-        return;
-      }
-
-      // Add to tracked list
-      watchedHistory.ids.push(itemKey);
-
-      // Initialize today's stats if missing
-      if (!stats[today]) {
-        stats[today] = { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
-      }
-
-      stats[today][platform] = (stats[today][platform] || 0) + 1;
-      stats[today].total = (stats[today].total || 0) + 1;
-
-      // Prune stats older than 30 days to avoid unbounded growth
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - 30);
-      const cutoffStr = getTodayDateString(cutoff);
-      for (const dKey of Object.keys(stats)) {
-        if (dKey < cutoffStr) {
-          delete stats[dKey];
+    try {
+      chrome.storage.local.get(["stats", "watchedHistory"], (result) => {
+        if (!isExtensionContextValid()) {
+          resolve(false);
+          return;
         }
-      }
+        const stats = result.stats || {};
+        let watchedHistory = result.watchedHistory || { date: today, ids: [] };
 
-      chrome.storage.local.set({ stats, watchedHistory }, () => {
-        resolve(true);
+        // Rollover at midnight if date changed
+        if (watchedHistory.date !== today) {
+          watchedHistory = { date: today, ids: [] };
+        }
+
+        // Avoid counting duplicate video on the same day
+        if (watchedHistory.ids.includes(itemKey)) {
+          resolve(false);
+          return;
+        }
+
+        // Add to tracked list
+        watchedHistory.ids.push(itemKey);
+
+        // Initialize today's stats if missing
+        if (!stats[today]) {
+          stats[today] = { youtube: 0, instagram: 0, linkedin: 0, total: 0 };
+        }
+
+        stats[today][platform] = (stats[today][platform] || 0) + 1;
+        stats[today].total = (stats[today].total || 0) + 1;
+
+        // Prune stats older than 30 days to avoid unbounded growth
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - 30);
+        const cutoffStr = getTodayDateString(cutoff);
+        for (const dKey of Object.keys(stats)) {
+          if (dKey < cutoffStr) {
+            delete stats[dKey];
+          }
+        }
+
+        try {
+          chrome.storage.local.set({ stats, watchedHistory }, () => {
+            resolve(true);
+          });
+        } catch {
+          resolve(false);
+        }
       });
-    });
+    } catch {
+      resolve(false);
+    }
   });
 }
 
@@ -128,82 +247,77 @@ export function createFreshBreakState(dateStr = getTodayDateString(), baselineCo
 }
 
 export async function getBreakSettings() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get({ breakSettings: DEFAULT_BREAK_SETTINGS }, (result) => {
-      resolve({
-        ...DEFAULT_BREAK_SETTINGS,
-        ...(result.breakSettings || {})
-      });
-    });
-  });
+  return safeStorageGet(
+    { breakSettings: DEFAULT_BREAK_SETTINGS },
+    { ...DEFAULT_BREAK_SETTINGS },
+    (result) => ({
+      ...DEFAULT_BREAK_SETTINGS,
+      ...(result.breakSettings || {})
+    })
+  );
 }
 
 export async function saveBreakSettings(patch) {
   const current = await getBreakSettings();
   const next = { ...current, ...patch };
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ breakSettings: next }, () => resolve(next));
-  });
+  return safeStorageSet({ breakSettings: next }, next);
 }
 
 export async function getBreakState() {
   const today = getTodayDateString();
-  return new Promise((resolve) => {
-    chrome.storage.local.get(["breakState"], (result) => {
-      const state = result.breakState;
-      if (!state || state.date !== today) {
-        const fresh = createFreshBreakState(today, 0);
-        // Preserve an active break across midnight
-        if (state && state.breakUntil && state.breakUntil > Date.now()) {
-          fresh.breakUntil = state.breakUntil;
-        }
-        resolve(fresh);
-        return;
-      }
-      resolve({
-        ...createFreshBreakState(today, 0),
-        ...state
-      });
-    });
-  });
+  return safeStorageGet(["breakState"], createFreshBreakState(today, 0), (result) =>
+    normalizeBreakState(result.breakState, today)
+  );
 }
 
 export async function saveBreakState(patch) {
   const current = await getBreakState();
   const next = { ...current, ...patch };
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ breakState: next }, () => resolve(next));
-  });
+  return safeStorageSet({ breakState: next }, next);
 }
 
 export async function resetBreakCycle() {
   const today = getTodayDateString();
   const todayStats = await getDailyStats(today);
   const fresh = createFreshBreakState(today, todayStats.total || 0);
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ breakState: fresh }, () => resolve(fresh));
-  });
+  return safeStorageSet({ breakState: fresh }, fresh);
 }
 
 // --- Guilt Mode Storage ---
 
 export async function getGuiltSettings() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get({ guiltSettings: DEFAULT_GUILT_SETTINGS }, (result) => {
-      resolve({
-        ...DEFAULT_GUILT_SETTINGS,
-        ...(result.guiltSettings || {})
-      });
-    });
-  });
+  return safeStorageGet(
+    { guiltSettings: DEFAULT_GUILT_SETTINGS },
+    { ...DEFAULT_GUILT_SETTINGS },
+    (result) => ({
+      ...DEFAULT_GUILT_SETTINGS,
+      ...(result.guiltSettings || {})
+    })
+  );
 }
 
 export async function saveGuiltSettings(patch) {
   const current = await getGuiltSettings();
   const next = { ...current, ...patch };
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ guiltSettings: next }, () => resolve(next));
-  });
+  return safeStorageSet({ guiltSettings: next }, next);
+}
+
+// --- Theme Storage ---
+
+export async function getTheme() {
+  return safeStorageGet({ theme: DEFAULT_THEME }, DEFAULT_THEME, (result) =>
+    result.theme === "dark" ? "dark" : "light"
+  );
+}
+
+export async function saveTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  return safeStorageSet({ theme: next }, next);
+}
+
+export function applyThemeToEl(el, theme) {
+  if (!el) return;
+  el.setAttribute("data-doomy-theme", theme === "dark" ? "dark" : "light");
 }
 
 

@@ -1,16 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_BREAK_SETTINGS,
   DEFAULT_GUILT_SETTINGS,
-  getBreakSettings,
-  getBreakState,
-  getDailyStats,
-  getGuiltSettings,
-  getWeeklyStats,
+  DEFAULT_THEME,
+  extractDailyStats,
+  extractWeeklyStats,
+  getAllPopupData,
+  normalizeBreakState,
   resetBreakCycle,
   saveBreakSettings,
   saveBreakState,
-  saveGuiltSettings
+  saveGuiltSettings,
+  saveTheme
 } from "./storage.js";
 import "./App.css";
 
@@ -21,15 +22,109 @@ function formatRemaining(targetMs, nowMs) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function WeeklyOverview({ weeklyStats }) {
+  const [hoveredDay, setHoveredDay] = useState(null);
+  const maxWeeklyCount = useMemo(
+    () => Math.max(...weeklyStats.map((d) => d.total), 5),
+    [weeklyStats]
+  );
+
+  return (
+    <div className="tracker-section">
+      <div className="section-header">
+        <h2>Weekly Overview</h2>
+        <span className="section-subtitle">
+          {hoveredDay
+            ? `${hoveredDay.label}: ${hoveredDay.total} viewed (${hoveredDay.youtube} YT, ${hoveredDay.instagram} IG, ${hoveredDay.linkedin || 0} LI)`
+            : "Last 7 days"}
+        </span>
+      </div>
+
+      <div className="chart-card">
+        <div className="chart-bars">
+          {weeklyStats.map((day) => {
+            const barHeightPx = Math.max(4, Math.round((day.total / maxWeeklyCount) * 56));
+            const ytPercent = day.total > 0 ? (day.youtube / day.total) * 100 : 0;
+            const igPercent = day.total > 0 ? (day.instagram / day.total) * 100 : 0;
+            const liPercent = day.total > 0 ? ((day.linkedin || 0) / day.total) * 100 : 0;
+
+            return (
+              <div
+                key={day.date}
+                className="chart-col"
+                onMouseEnter={() => setHoveredDay(day)}
+                onMouseLeave={() => setHoveredDay(null)}
+              >
+                <div className="bar-track">
+                  <div
+                    className={`bar-fill ${day.total === 0 ? "empty" : ""}`}
+                    style={{ height: `${barHeightPx}px` }}
+                  >
+                    {day.total > 0 && (
+                      <>
+                        <div
+                          className="bar-seg-yt"
+                          style={{ height: `${ytPercent}%` }}
+                          title={`YouTube: ${day.youtube}`}
+                        ></div>
+                        <div
+                          className="bar-seg-ig"
+                          style={{ height: `${igPercent}%` }}
+                          title={`Instagram: ${day.instagram}`}
+                        ></div>
+                        <div
+                          className="bar-seg-li"
+                          style={{ height: `${liPercent}%` }}
+                          title={`LinkedIn: ${day.linkedin || 0}`}
+                        ></div>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <span className={`col-label ${day.isToday ? "today" : ""}`}>
+                  {day.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="chart-legend">
+          <div className="legend-item">
+            <span className="dot dot-yt"></span>
+            <span>YouTube Shorts</span>
+          </div>
+          <div className="legend-item">
+            <span className="dot dot-ig"></span>
+            <span>Instagram Reels</span>
+          </div>
+          <div className="legend-item">
+            <span className="dot dot-li"></span>
+            <span>LinkedIn Posts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [youtube, setYoutube] = useState(true);
   const [instagram, setInstagram] = useState(true);
   const [linkedin, setLinkedin] = useState(true);
   const [todayStats, setTodayStats] = useState({ youtube: 0, instagram: 0, linkedin: 0, total: 0 });
-  const [weeklyStats, setWeeklyStats] = useState([]);
-  const [hoveredDay, setHoveredDay] = useState(null);
+  const [weeklyStats, setWeeklyStats] = useState(() => extractWeeklyStats({}));
   const [breakSettings, setBreakSettings] = useState(DEFAULT_BREAK_SETTINGS);
   const [guiltSettings, setGuiltSettings] = useState(DEFAULT_GUILT_SETTINGS);
+  const [theme, setTheme] = useState(() => {
+    try {
+      const cached = localStorage.getItem("doomy_theme");
+      if (cached === "dark" || cached === "light") return cached;
+    } catch {
+      // Ignore storage restrictions
+    }
+    return DEFAULT_THEME;
+  });
   const [breakState, setBreakState] = useState({
     baselineCount: 0,
     activeSeconds: 0,
@@ -37,51 +132,133 @@ function App() {
     snoozeUntil: null
   });
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const audioCtxRef = useRef(null);
+  const clickBufferRef = useRef(null);
+  const thresholdTimerRef = useRef(null);
 
-  const refreshStats = async () => {
-    try {
-      const today = await getDailyStats();
-      const weekly = await getWeeklyStats();
-      setTodayStats(today);
-      setWeeklyStats(weekly);
-    } catch {
-      // Chrome storage fallback if accessed in standard browser environment
+  function getClickNoiseBuffer(ctx) {
+    if (clickBufferRef.current && clickBufferRef.current.sampleRate === ctx.sampleRate) {
+      return clickBufferRef.current;
     }
-  };
+    const noiseDuration = 0.015;
+    const bufferSize = Math.floor(ctx.sampleRate * noiseDuration);
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+    }
+    clickBufferRef.current = noiseBuffer;
+    return noiseBuffer;
+  }
 
-  const refreshBreakData = async () => {
+  function playClickSound() {
     try {
-      const [settings, state, guilt] = await Promise.all([
-        getBreakSettings(),
-        getBreakState(),
-        getGuiltSettings()
-      ]);
-      setBreakSettings(settings);
-      setBreakState(state);
-      setGuiltSettings(guilt);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+
+      const now = ctx.currentTime;
+      const jitter = 0.94 + Math.random() * 0.12;
+
+      // 1. Cached switch click burst (no buffer allocation per click)
+      const noise = ctx.createBufferSource();
+      noise.buffer = getClickNoiseBuffer(ctx);
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.setValueAtTime(3200 * jitter, now);
+      bandpass.Q.setValueAtTime(2.4, now);
+
+      const clickGain = ctx.createGain();
+      clickGain.gain.setValueAtTime(0.42, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+
+      noise.connect(bandpass);
+      bandpass.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.016);
+
+      // 2. Short keycap bottom-out thock
+      const thockOsc = ctx.createOscillator();
+      const thockGain = ctx.createGain();
+      thockOsc.type = "triangle";
+      thockOsc.frequency.setValueAtTime(210 * jitter, now);
+      thockOsc.frequency.exponentialRampToValueAtTime(85 * jitter, now + 0.036);
+
+      thockGain.gain.setValueAtTime(0.16, now);
+      thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+      thockOsc.connect(thockGain);
+      thockGain.connect(ctx.destination);
+      thockOsc.start(now);
+      thockOsc.stop(now + 0.042);
     } catch {
-      // Chrome storage fallback if accessed in standard browser environment
+      // Ignore audio errors if blocked by browser policy
     }
-  };
+  }
+
+  function warmUpAudio() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      if (audioCtxRef.current.state === "suspended") {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+      getClickNoiseBuffer(audioCtxRef.current);
+    } catch {
+      // Ignore audio errors if blocked by browser policy
+    }
+  }
+
+  function handleContainerClick(event) {
+    if (event.target.closest("button, input, select, .toggle")) {
+      playClickSound();
+    }
+  }
+
+  function syncThemeDom(nextTheme) {
+    const normalized = nextTheme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", normalized);
+    try {
+      if (localStorage.getItem("doomy_theme") !== normalized) {
+        localStorage.setItem("doomy_theme", normalized);
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+    return normalized;
+  }
 
   useEffect(() => {
-    chrome.storage?.local?.get(
-      {
-        youtube: true,
-        instagram: true,
-        linkedin: true
-      },
-      (settings) => {
-        if (settings) {
-          setYoutube(settings.youtube);
-          setInstagram(settings.instagram);
-          setLinkedin(settings.linkedin);
-        }
-      }
-    );
+    let active = true;
 
-    refreshStats();
-    refreshBreakData();
+    getAllPopupData()
+      .then((data) => {
+        if (!active) return;
+        const syncedTheme = syncThemeDom(data.theme);
+        setYoutube(data.youtube);
+        setInstagram(data.instagram);
+        setLinkedin(data.linkedin);
+        setTodayStats(data.todayStats);
+        setWeeklyStats(data.weeklyStats);
+        setBreakSettings(data.breakSettings);
+        setBreakState(data.breakState);
+        setGuiltSettings(data.guiltSettings);
+        setTheme(syncedTheme);
+      })
+      .catch(() => {
+        // Chrome storage fallback if accessed in standard browser environment
+      });
 
     const handleStorageChange = (changes) => {
       if (changes.youtube !== undefined) {
@@ -94,10 +271,18 @@ function App() {
         setLinkedin(changes.linkedin.newValue);
       }
       if (changes.stats !== undefined) {
-        refreshStats();
+        const nextStats = changes.stats.newValue || {};
+        setTodayStats(extractDailyStats(nextStats));
+        setWeeklyStats(extractWeeklyStats(nextStats));
       }
-      if (changes.breakSettings !== undefined || changes.breakState !== undefined) {
-        refreshBreakData();
+      if (changes.breakSettings !== undefined) {
+        setBreakSettings({
+          ...DEFAULT_BREAK_SETTINGS,
+          ...(changes.breakSettings.newValue || {})
+        });
+      }
+      if (changes.breakState !== undefined) {
+        setBreakState(normalizeBreakState(changes.breakState.newValue));
       }
       if (changes.guiltSettings !== undefined) {
         setGuiltSettings({
@@ -105,13 +290,22 @@ function App() {
           ...(changes.guiltSettings.newValue || {})
         });
       }
+      if (changes.theme !== undefined) {
+        setTheme(syncThemeDom(changes.theme.newValue));
+      }
     };
 
     chrome.storage?.onChanged?.addListener(handleStorageChange);
     return () => {
+      active = false;
+      if (thresholdTimerRef.current) clearTimeout(thresholdTimerRef.current);
       chrome.storage?.onChanged?.removeListener(handleStorageChange);
     };
   }, []);
+
+  useEffect(() => {
+    syncThemeDom(theme);
+  }, [theme]);
 
   useEffect(() => {
     const hasTimer =
@@ -165,11 +359,41 @@ function App() {
     }
   }
 
+  function applyThemeWithTransition(nextTheme) {
+    const normalized = nextTheme === "dark" ? "dark" : "light";
+    const root = document.documentElement;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!prefersReduced) {
+      root.classList.add("theme-transitioning");
+      window.setTimeout(() => root.classList.remove("theme-transitioning"), 240);
+    }
+
+    syncThemeDom(normalized);
+    setTheme(normalized);
+  }
+
+  async function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    applyThemeWithTransition(nextTheme);
+    try {
+      await saveTheme(nextTheme);
+    } catch {
+      // Fallback in non-extension preview
+    }
+  }
+
   function handleThresholdChange(field, rawValue) {
     const parsed = parseInt(rawValue, 10);
     if (Number.isNaN(parsed)) return;
     const clamped = Math.max(1, Math.min(999, parsed));
-    updateBreakSetting({ [field]: clamped });
+    setBreakSettings((prev) => ({ ...prev, [field]: clamped }));
+    if (thresholdTimerRef.current) clearTimeout(thresholdTimerRef.current);
+    thresholdTimerRef.current = setTimeout(() => {
+      thresholdTimerRef.current = null;
+      saveBreakSettings({ [field]: clamped }).catch(() => {});
+    }, 250);
   }
 
   async function handleStartBreak(minutes) {
@@ -216,20 +440,49 @@ function App() {
 
   const pad = (n) => String(n ?? 0).padStart(2, "0");
 
-  // Determine chart maximum height scale
-  const maxWeeklyCount = Math.max(...weeklyStats.map((d) => d.total), 5);
-
   return (
-    <div className="container">
+    <div className="container" onPointerDown={warmUpAudio} onClick={handleContainerClick}>
       {/* Header */}
       <div className="header">
         <div className="logo">
-          <img src="/logo.png" alt="doomy logo" className="logo-img" />
+          <img
+            src="/logo.png"
+            alt="doomy logo"
+            className="logo-img"
+            width="38"
+            height="38"
+            decoding="async"
+          />
         </div>
         <div>
           <h1>doomy</h1>
           <p>Stay focused. Scroll less.</p>
         </div>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        >
+          {theme === "dark" ? (
+            <svg key="sun" className="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <line x1="12" y1="2" x2="12" y2="5"></line>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+              <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+              <line x1="2" y1="12" x2="5" y2="12"></line>
+              <line x1="19" y1="12" x2="22" y2="12"></line>
+              <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+              <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+            </svg>
+          ) : (
+            <svg key="moon" className="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          )}
+        </button>
       </div>
 
       {/* Status indicator */}
@@ -462,81 +715,7 @@ function App() {
       </div>
 
       {/* Weekly Consumption Overview */}
-      <div className="tracker-section">
-        <div className="section-header">
-          <h2>Weekly Overview</h2>
-          <span className="section-subtitle">
-            {hoveredDay
-              ? `${hoveredDay.label}: ${hoveredDay.total} viewed (${hoveredDay.youtube} YT, ${hoveredDay.instagram} IG, ${hoveredDay.linkedin || 0} LI)`
-              : "Last 7 days"}
-          </span>
-        </div>
-
-        <div className="chart-card">
-          <div className="chart-bars">
-            {weeklyStats.map((day) => {
-              const barHeightPx = Math.max(4, Math.round((day.total / maxWeeklyCount) * 56));
-              const ytPercent = day.total > 0 ? (day.youtube / day.total) * 100 : 0;
-              const igPercent = day.total > 0 ? (day.instagram / day.total) * 100 : 0;
-              const liPercent = day.total > 0 ? ((day.linkedin || 0) / day.total) * 100 : 0;
-
-              return (
-                <div
-                  key={day.date}
-                  className="chart-col"
-                  onMouseEnter={() => setHoveredDay(day)}
-                  onMouseLeave={() => setHoveredDay(null)}
-                >
-                  <div className="bar-track">
-                    <div
-                      className={`bar-fill ${day.total === 0 ? "empty" : ""}`}
-                      style={{ height: `${barHeightPx}px` }}
-                    >
-                      {day.total > 0 && (
-                        <>
-                          <div
-                            className="bar-seg-yt"
-                            style={{ height: `${ytPercent}%` }}
-                            title={`YouTube: ${day.youtube}`}
-                          ></div>
-                          <div
-                            className="bar-seg-ig"
-                            style={{ height: `${igPercent}%` }}
-                            title={`Instagram: ${day.instagram}`}
-                          ></div>
-                          <div
-                            className="bar-seg-li"
-                            style={{ height: `${liPercent}%` }}
-                            title={`LinkedIn: ${day.linkedin || 0}`}
-                          ></div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <span className={`col-label ${day.isToday ? "today" : ""}`}>
-                    {day.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="chart-legend">
-            <div className="legend-item">
-              <span className="dot dot-yt"></span>
-              <span>YouTube Shorts</span>
-            </div>
-            <div className="legend-item">
-              <span className="dot dot-ig"></span>
-              <span>Instagram Reels</span>
-            </div>
-            <div className="legend-item">
-              <span className="dot dot-li"></span>
-              <span>LinkedIn Posts</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <WeeklyOverview weeklyStats={weeklyStats} />
 
       {/* Footer */}
       <div className="footer">
