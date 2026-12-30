@@ -1,11 +1,17 @@
 // Guilt Mode: funny scroll-by-scroll pop-up reminders for YouTube Shorts & Instagram Reels
 import {
   applyThemeToEl,
+  applyWidgetPosition,
   DEFAULT_GUILT_SETTINGS,
   DEFAULT_THEME,
   getGuiltSettings,
-  getTheme
+  getTheme,
+  getWidgetPosition,
+  makeDraggable,
+  saveWidgetPosition
 } from "./storage.js";
+
+const GUILT_POS_KEY = "guiltPosition";
 
 const FIRST_MESSAGE_INSTAGRAM = "Aaj kitni reels dekhne ka man hai?";
 const FIRST_MESSAGE_YOUTUBE = "Aaj kitne shorts dekhne ka man hai?";
@@ -42,6 +48,7 @@ class GuiltMode {
     this.lastMessageIndex = -1;
     this.initialized = false;
     this.theme = DEFAULT_THEME;
+    this.position = null;
   }
 
   async init(platform) {
@@ -76,20 +83,35 @@ class GuiltMode {
         this.theme = changes.theme.newValue === "dark" ? "dark" : "light";
         applyThemeToEl(this.popupEl, this.theme);
       }
+      if (changes[GUILT_POS_KEY]) {
+        this.position = changes[GUILT_POS_KEY].newValue || null;
+        if (this.position && this.popupEl) {
+          applyWidgetPosition(this.popupEl, this.position);
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (this.position && this.popupEl) {
+        applyWidgetPosition(this.popupEl, this.position);
+      }
     });
   }
 
   async loadSettings() {
     try {
-      const [settings, theme] = await Promise.all([
+      const [settings, theme, position] = await Promise.all([
         getGuiltSettings(),
-        getTheme()
+        getTheme(),
+        getWidgetPosition(GUILT_POS_KEY)
       ]);
       this.settings = settings;
       this.theme = theme;
+      this.position = position;
     } catch {
       this.settings = { ...DEFAULT_GUILT_SETTINGS };
       this.theme = DEFAULT_THEME;
+      this.position = null;
     }
   }
 
@@ -187,6 +209,27 @@ class GuiltMode {
     document.body.appendChild(toast);
     this.popupEl = toast;
     applyThemeToEl(this.popupEl, this.theme);
+    if (this.position) {
+      applyWidgetPosition(this.popupEl, this.position);
+    }
+
+    makeDraggable(this.popupEl, {
+      onDragStart: () => {
+        if (this.hideTimer) {
+          clearTimeout(this.hideTimer);
+          this.hideTimer = null;
+        }
+      },
+      onDragEnd: (pos) => {
+        this.position = pos;
+        saveWidgetPosition(GUILT_POS_KEY, pos).catch(() => {});
+        if (this.popupEl) {
+          this.hideTimer = setTimeout(() => {
+            this.hide();
+          }, AUTO_HIDE_MS);
+        }
+      }
+    });
 
     this.hideTimer = setTimeout(() => {
       this.hide();

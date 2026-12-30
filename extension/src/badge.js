@@ -1,5 +1,16 @@
 // Floating on-screen counter badge for Instagram Reels & YouTube Shorts
-import { applyThemeToEl, DEFAULT_THEME, getDailyStats, getTheme } from "./storage.js";
+import {
+  applyThemeToEl,
+  applyWidgetPosition,
+  DEFAULT_THEME,
+  getDailyStats,
+  getTheme,
+  getWidgetPosition,
+  makeDraggable,
+  saveWidgetPosition
+} from "./storage.js";
+
+const BADGE_POS_KEY = "badgePosition";
 
 class OnScreenBadge {
   constructor() {
@@ -8,6 +19,7 @@ class OnScreenBadge {
     this.platform = null;
     this.currentCount = 0;
     this.theme = DEFAULT_THEME;
+    this.position = null;
   }
 
   async init(platform) {
@@ -22,8 +34,16 @@ class OnScreenBadge {
     this.render();
     await this.refresh();
     try {
-      this.theme = await getTheme();
+      const [theme, position] = await Promise.all([
+        getTheme(),
+        getWidgetPosition(BADGE_POS_KEY)
+      ]);
+      this.theme = theme;
+      this.position = position;
       applyThemeToEl(this.badgeEl, this.theme);
+      if (this.position) {
+        applyWidgetPosition(this.badgeEl, this.position);
+      }
     } catch {
       // Storage unavailable fallback
     }
@@ -36,6 +56,18 @@ class OnScreenBadge {
       if (changes.theme) {
         this.theme = changes.theme.newValue === "dark" ? "dark" : "light";
         applyThemeToEl(this.badgeEl, this.theme);
+      }
+      if (changes[BADGE_POS_KEY]) {
+        this.position = changes[BADGE_POS_KEY].newValue || null;
+        if (this.position && this.badgeEl) {
+          applyWidgetPosition(this.badgeEl, this.position);
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (this.position && this.badgeEl && this.badgeEl.style.display !== "none") {
+        applyWidgetPosition(this.badgeEl, this.position);
       }
     });
 
@@ -97,6 +129,16 @@ class OnScreenBadge {
     this.badgeEl = badge;
     this.countEl = badge.querySelector(".doomy-badge-count");
     applyThemeToEl(this.badgeEl, this.theme);
+    if (this.position) {
+      applyWidgetPosition(this.badgeEl, this.position);
+    }
+
+    makeDraggable(this.badgeEl, {
+      onDragEnd: (pos) => {
+        this.position = pos;
+        saveWidgetPosition(BADGE_POS_KEY, pos).catch(() => {});
+      }
+    });
 
     this.updateVisibility();
   }

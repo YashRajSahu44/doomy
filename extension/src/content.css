@@ -42,7 +42,8 @@
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 11px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   user-select: none;
   transition: transform 0.15s ease;
 }
@@ -338,6 +339,9 @@
   padding: 12px 14px;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   box-sizing: border-box;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   animation: doomyGuiltIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -410,6 +414,12 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.doomy-dragging {
+  cursor: grabbing !important;
+  user-select: none !important;
+  transition: none !important;
 }
 
 /* --- Dark Theme for Injected Overlays & Floating Badge --- */

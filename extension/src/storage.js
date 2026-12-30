@@ -320,4 +320,133 @@ export function applyThemeToEl(el, theme) {
   el.setAttribute("data-doomy-theme", theme === "dark" ? "dark" : "light");
 }
 
+// --- Draggable Widget Position Storage & Helper ---
+
+export async function getWidgetPosition(key) {
+  return safeStorageGet([key], null, (result) => {
+    const pos = result[key];
+    if (
+      pos &&
+      typeof pos.left === "number" &&
+      typeof pos.top === "number" &&
+      Number.isFinite(pos.left) &&
+      Number.isFinite(pos.top)
+    ) {
+      return pos;
+    }
+    return null;
+  });
+}
+
+export async function saveWidgetPosition(key, pos) {
+  return safeStorageSet({ [key]: pos }, pos);
+}
+
+export function clampWidgetPosition(el, left, top, margin = 8) {
+  const rect = el.getBoundingClientRect();
+  const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+  const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+  return {
+    left: Math.round(Math.min(Math.max(margin, left), maxLeft)),
+    top: Math.round(Math.min(Math.max(margin, top), maxTop))
+  };
+}
+
+export function applyWidgetPosition(el, pos) {
+  if (!el || !pos) return;
+  const clamped = clampWidgetPosition(el, pos.left, pos.top);
+  el.style.left = `${clamped.left}px`;
+  el.style.top = `${clamped.top}px`;
+  el.style.right = "auto";
+  el.style.bottom = "auto";
+}
+
+export function makeDraggable(el, { onDragStart, onDragEnd } = {}) {
+  if (!el || el.dataset.doomyDraggable === "1") return;
+  el.dataset.doomyDraggable = "1";
+
+  let dragging = false;
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let originLeft = 0;
+  let originTop = 0;
+  let rafId = null;
+  let latestPos = null;
+
+  const commitFrame = () => {
+    rafId = null;
+    if (!latestPos) return;
+    el.style.left = `${latestPos.left}px`;
+    el.style.top = `${latestPos.top}px`;
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+  };
+
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.target.closest("button, a, input, select, textarea")) return;
+
+    const rect = el.getBoundingClientRect();
+    dragging = true;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    originLeft = rect.left;
+    originTop = rect.top;
+    latestPos = { left: rect.left, top: rect.top };
+
+    el.classList.add("doomy-dragging");
+    try {
+      el.setPointerCapture(pointerId);
+    } catch {
+      // Ignore pointer capture errors
+    }
+    if (onDragStart) onDragStart();
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    latestPos = clampWidgetPosition(el, originLeft + dx, originTop + dy);
+    if (!rafId) {
+      rafId = requestAnimationFrame(commitFrame);
+    }
+  });
+
+  const finishDrag = (e) => {
+    if (!dragging || (e && e.pointerId !== pointerId)) return;
+    dragging = false;
+    el.classList.remove("doomy-dragging");
+
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    if (latestPos) {
+      latestPos = clampWidgetPosition(el, latestPos.left, latestPos.top);
+      el.style.left = `${latestPos.left}px`;
+      el.style.top = `${latestPos.top}px`;
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+    }
+
+    try {
+      if (pointerId !== null && el.hasPointerCapture?.(pointerId)) {
+        el.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // Ignore pointer release errors
+    }
+
+    pointerId = null;
+    if (onDragEnd && latestPos) onDragEnd(latestPos);
+  };
+
+  el.addEventListener("pointerup", finishDrag);
+  el.addEventListener("pointercancel", finishDrag);
+}
+
 
