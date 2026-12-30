@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_BREAK_SETTINGS,
   DEFAULT_GUILT_SETTINGS,
   DEFAULT_THEME,
   extractDailyStats,
-  extractWeeklyStats,
   getAllPopupData,
   normalizeBreakState,
   resetBreakCycle,
@@ -15,6 +14,8 @@ import {
 } from "./storage.js";
 import "./App.css";
 
+const WeeklyOverview = lazy(() => import("./WeeklyOverview.jsx"));
+
 function formatRemaining(targetMs, nowMs) {
   const secs = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
   const m = Math.floor(secs / 60);
@@ -22,98 +23,16 @@ function formatRemaining(targetMs, nowMs) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function WeeklyOverview({ weeklyStats }) {
-  const [hoveredDay, setHoveredDay] = useState(null);
-  const maxWeeklyCount = useMemo(
-    () => Math.max(...weeklyStats.map((d) => d.total), 5),
-    [weeklyStats]
-  );
-
-  return (
-    <div className="tracker-section">
-      <div className="section-header">
-        <h2>Weekly Overview</h2>
-        <span className="section-subtitle">
-          {hoveredDay
-            ? `${hoveredDay.label}: ${hoveredDay.total} viewed (${hoveredDay.youtube} YT, ${hoveredDay.instagram} IG, ${hoveredDay.linkedin || 0} LI)`
-            : "Last 7 days"}
-        </span>
-      </div>
-
-      <div className="chart-card">
-        <div className="chart-bars">
-          {weeklyStats.map((day) => {
-            const barHeightPx = Math.max(4, Math.round((day.total / maxWeeklyCount) * 56));
-            const ytPercent = day.total > 0 ? (day.youtube / day.total) * 100 : 0;
-            const igPercent = day.total > 0 ? (day.instagram / day.total) * 100 : 0;
-            const liPercent = day.total > 0 ? ((day.linkedin || 0) / day.total) * 100 : 0;
-
-            return (
-              <div
-                key={day.date}
-                className="chart-col"
-                onMouseEnter={() => setHoveredDay(day)}
-                onMouseLeave={() => setHoveredDay(null)}
-              >
-                <div className="bar-track">
-                  <div
-                    className={`bar-fill ${day.total === 0 ? "empty" : ""}`}
-                    style={{ height: `${barHeightPx}px` }}
-                  >
-                    {day.total > 0 && (
-                      <>
-                        <div
-                          className="bar-seg-yt"
-                          style={{ height: `${ytPercent}%` }}
-                          title={`YouTube: ${day.youtube}`}
-                        ></div>
-                        <div
-                          className="bar-seg-ig"
-                          style={{ height: `${igPercent}%` }}
-                          title={`Instagram: ${day.instagram}`}
-                        ></div>
-                        <div
-                          className="bar-seg-li"
-                          style={{ height: `${liPercent}%` }}
-                          title={`LinkedIn: ${day.linkedin || 0}`}
-                        ></div>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <span className={`col-label ${day.isToday ? "today" : ""}`}>
-                  {day.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="chart-legend">
-          <div className="legend-item">
-            <span className="dot dot-yt"></span>
-            <span>YouTube Shorts</span>
-          </div>
-          <div className="legend-item">
-            <span className="dot dot-ig"></span>
-            <span>Instagram Reels</span>
-          </div>
-          <div className="legend-item">
-            <span className="dot dot-li"></span>
-            <span>LinkedIn Posts</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function App() {
   const [youtube, setYoutube] = useState(true);
   const [instagram, setInstagram] = useState(true);
   const [linkedin, setLinkedin] = useState(true);
   const [todayStats, setTodayStats] = useState({ youtube: 0, instagram: 0, linkedin: 0, total: 0 });
-  const [weeklyStats, setWeeklyStats] = useState(() => extractWeeklyStats({}));
+  const [rawStats, setRawStats] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [saveFeedback, setSaveFeedback] = useState("");
+  const [showWeekly, setShowWeekly] = useState(false);
   const [breakSettings, setBreakSettings] = useState(DEFAULT_BREAK_SETTINGS);
   const [guiltSettings, setGuiltSettings] = useState(DEFAULT_GUILT_SETTINGS);
   const [theme, setTheme] = useState(() => {
@@ -135,6 +54,16 @@ function App() {
   const audioCtxRef = useRef(null);
   const clickBufferRef = useRef(null);
   const thresholdTimerRef = useRef(null);
+  const feedbackTimerRef = useRef(null);
+
+  function flashFeedback(text = "Saved") {
+    setSaveFeedback(text);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => {
+      feedbackTimerRef.current = null;
+      setSaveFeedback("");
+    }, 1400);
+  }
 
   function getClickNoiseBuffer(ctx) {
     if (clickBufferRef.current && clickBufferRef.current.sampleRate === ctx.sampleRate) {
@@ -239,6 +168,28 @@ function App() {
     return normalized;
   }
 
+  function loadDashboardData() {
+    setLoadError(null);
+    return getAllPopupData()
+      .then((data) => {
+        const syncedTheme = syncThemeDom(data.theme);
+        setYoutube(data.youtube);
+        setInstagram(data.instagram);
+        setLinkedin(data.linkedin);
+        setRawStats(data.stats);
+        setTodayStats(data.todayStats);
+        setBreakSettings(data.breakSettings);
+        setBreakState(data.breakState);
+        setGuiltSettings(data.guiltSettings);
+        setTheme(syncedTheme);
+        setIsLoading(false);
+      })
+      .catch(() => {
+        setLoadError("Could not load saved settings. Check extension permissions.");
+        setIsLoading(false);
+      });
+  }
+
   useEffect(() => {
     let active = true;
 
@@ -249,16 +200,24 @@ function App() {
         setYoutube(data.youtube);
         setInstagram(data.instagram);
         setLinkedin(data.linkedin);
+        setRawStats(data.stats);
         setTodayStats(data.todayStats);
-        setWeeklyStats(data.weeklyStats);
         setBreakSettings(data.breakSettings);
         setBreakState(data.breakState);
         setGuiltSettings(data.guiltSettings);
         setTheme(syncedTheme);
+        setIsLoading(false);
       })
       .catch(() => {
-        // Chrome storage fallback if accessed in standard browser environment
+        if (!active) return;
+        setLoadError("Could not load saved settings.");
+        setIsLoading(false);
       });
+
+    // Defer weekly analytics/chart mount until after the first paint
+    const rafId = requestAnimationFrame(() => {
+      if (active) setShowWeekly(true);
+    });
 
     const handleStorageChange = (changes) => {
       if (changes.youtube !== undefined) {
@@ -272,8 +231,8 @@ function App() {
       }
       if (changes.stats !== undefined) {
         const nextStats = changes.stats.newValue || {};
+        setRawStats(nextStats);
         setTodayStats(extractDailyStats(nextStats));
-        setWeeklyStats(extractWeeklyStats(nextStats));
       }
       if (changes.breakSettings !== undefined) {
         setBreakSettings({
@@ -298,7 +257,9 @@ function App() {
     chrome.storage?.onChanged?.addListener(handleStorageChange);
     return () => {
       active = false;
+      cancelAnimationFrame(rafId);
       if (thresholdTimerRef.current) clearTimeout(thresholdTimerRef.current);
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       chrome.storage?.onChanged?.removeListener(handleStorageChange);
     };
   }, []);
@@ -323,18 +284,21 @@ function App() {
     const newValue = !youtube;
     setYoutube(newValue);
     chrome.storage?.local?.set({ youtube: newValue });
+    flashFeedback(newValue ? "YouTube blocked" : "YouTube allowed");
   }
 
   function toggleInstagram() {
     const newValue = !instagram;
     setInstagram(newValue);
     chrome.storage?.local?.set({ instagram: newValue });
+    flashFeedback(newValue ? "Instagram blocked" : "Instagram allowed");
   }
 
   function toggleLinkedIn() {
     const newValue = !linkedin;
     setLinkedin(newValue);
     chrome.storage?.local?.set({ linkedin: newValue });
+    flashFeedback(newValue ? "LinkedIn blocked" : "LinkedIn allowed");
   }
 
   async function updateBreakSetting(patch) {
@@ -343,8 +307,9 @@ function App() {
     try {
       const saved = await saveBreakSettings(patch);
       setBreakSettings(saved);
+      flashFeedback("Saved");
     } catch {
-      // Fallback in non-extension preview
+      setLoadError("Failed to save limit setting.");
     }
   }
 
@@ -354,8 +319,9 @@ function App() {
     try {
       const saved = await saveGuiltSettings({ enabled: nextEnabled });
       setGuiltSettings(saved);
+      flashFeedback(nextEnabled ? "Guilt Mode on" : "Guilt Mode off");
     } catch {
-      // Fallback in non-extension preview
+      setLoadError("Failed to update Guilt Mode.");
     }
   }
 
@@ -389,10 +355,13 @@ function App() {
     if (Number.isNaN(parsed)) return;
     const clamped = Math.max(1, Math.min(999, parsed));
     setBreakSettings((prev) => ({ ...prev, [field]: clamped }));
+    setSaveFeedback("Saving...");
     if (thresholdTimerRef.current) clearTimeout(thresholdTimerRef.current);
     thresholdTimerRef.current = setTimeout(() => {
       thresholdTimerRef.current = null;
-      saveBreakSettings({ [field]: clamped }).catch(() => {});
+      saveBreakSettings({ [field]: clamped })
+        .then(() => flashFeedback("Limit saved"))
+        .catch(() => setLoadError("Failed to save limit."));
     }, 250);
   }
 
@@ -402,8 +371,9 @@ function App() {
     setBreakState((prev) => ({ ...prev, breakUntil, snoozeUntil: null }));
     try {
       await saveBreakState({ breakUntil, snoozeUntil: null, lastTriggerAt: Date.now() });
+      flashFeedback(`${minutes}m break started`);
     } catch {
-      // Fallback in non-extension preview
+      setLoadError("Could not start break.");
     }
   }
 
@@ -412,6 +382,7 @@ function App() {
       try {
         const fresh = await resetBreakCycle();
         setBreakState(fresh);
+        flashFeedback("Break ended");
       } catch {
         setBreakState((prev) => ({ ...prev, breakUntil: null, snoozeUntil: null, activeSeconds: 0 }));
       }
@@ -419,6 +390,7 @@ function App() {
       setBreakState((prev) => ({ ...prev, snoozeUntil: null }));
       try {
         await saveBreakState({ snoozeUntil: null });
+        flashFeedback("Snooze cleared");
       } catch {
         // Fallback in non-extension preview
       }
@@ -458,6 +430,11 @@ function App() {
           <h1>doomy</h1>
           <p>Stay focused. Scroll less.</p>
         </div>
+        {saveFeedback && (
+          <span className="save-toast" role="status" aria-live="polite">
+            {saveFeedback}
+          </span>
+        )}
         <button
           type="button"
           className="theme-toggle"
@@ -493,70 +470,104 @@ function App() {
         </span>
       </div>
 
-      {/* Blocking Controls */}
-      <div className="settings">
-        <div className="setting">
-          <div>
-            <h3>YouTube Shorts</h3>
-            <p>Block short-form videos</p>
-          </div>
-          <button
-            className={`toggle ${youtube ? "active" : ""}`}
-            onClick={toggleYouTube}
-            aria-label="Toggle YouTube Shorts blocking"
-          >
-            <span></span>
+      {/* Storage error banner */}
+      {loadError && (
+        <div className="error-banner" role="alert">
+          <span>{loadError}</span>
+          <button type="button" onClick={loadDashboardData}>
+            Retry
           </button>
         </div>
+      )}
 
-        <div className="setting">
-          <div>
-            <h3>Instagram Reels</h3>
-            <p>Block distracting reels</p>
-          </div>
-          <button
-            className={`toggle ${instagram ? "active" : ""}`}
-            onClick={toggleInstagram}
-            aria-label="Toggle Instagram Reels blocking"
-          >
-            <span></span>
-          </button>
+      {/* Today's Usage (top-level summary for quick scanning) */}
+      <div className="tracker-section">
+        <div className="section-header">
+          <h2>Today's Usage</h2>
+          <span className="section-badge">{isLoading ? "Sync" : "Live"}</span>
         </div>
 
-        <div className="setting">
-          <div>
-            <h3>LinkedIn Posts</h3>
-            <p>Block distracting feed posts</p>
+        <div className={`today-card ${isLoading ? "is-loading" : ""}`}>
+          <div className="total-stat">
+            <span className="stat-label">Total Watched Today</span>
+            <span className="total-number">{isLoading ? "--" : pad(todayStats.total)}</span>
           </div>
-          <button
-            className={`toggle ${linkedin ? "active" : ""}`}
-            onClick={toggleLinkedIn}
-            aria-label="Toggle LinkedIn Posts blocking"
-          >
-            <span></span>
-          </button>
+
+          <div className="stat-breakdown">
+            <div className="breakdown-item">
+              <div className="breakdown-tag">
+                <span className="dot dot-yt"></span>
+                <span>YouTube</span>
+              </div>
+              <span className="breakdown-number">{isLoading ? "--" : pad(todayStats.youtube)}</span>
+            </div>
+
+            <div className="breakdown-item">
+              <div className="breakdown-tag">
+                <span className="dot dot-ig"></span>
+                <span>Instagram</span>
+              </div>
+              <span className="breakdown-number">{isLoading ? "--" : pad(todayStats.instagram)}</span>
+            </div>
+
+            <div className="breakdown-item">
+              <div className="breakdown-tag">
+                <span className="dot dot-li"></span>
+                <span>LinkedIn</span>
+              </div>
+              <span className="breakdown-number">{isLoading ? "--" : pad(todayStats.linkedin)}</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Guilt Mode */}
+      {/* Blocking Controls */}
       <div className="tracker-section">
         <div className="section-header">
-          <h2>Guilt Mode</h2>
-          <span className={`section-badge ${guiltSettings.enabled ? "badge-active" : ""}`}>
-            {guiltSettings.enabled ? "On" : "Off"}
+          <h2>Blocking</h2>
+          <span className="section-badge">
+            {[youtube, instagram, linkedin].filter(Boolean).length}/3 on
           </span>
         </div>
 
-        <div className="break-card">
-          <div className="break-toggle-row">
+        <div className="settings settings--compact">
+          <div className="setting">
             <div>
-              <h3>Scroll Pop-ups</h3>
-              <p>Funny reminders on every Reel &amp; Short</p>
+              <h3>YouTube Shorts</h3>
+              <p>Block short-form videos</p>
             </div>
             <button
-              className={`toggle ${guiltSettings.enabled ? "active" : ""}`}
-              onClick={toggleGuiltMode}
-              aria-label="Toggle Guilt Mode"
+              className={`toggle ${youtube ? "active" : ""}`}
+              onClick={toggleYouTube}
+              aria-label="Toggle YouTube Shorts blocking"
+            >
+              <span></span>
+            </button>
+          </div>
+
+          <div className="setting">
+            <div>
+              <h3>Instagram Reels</h3>
+              <p>Block distracting reels</p>
+            </div>
+            <button
+              className={`toggle ${instagram ? "active" : ""}`}
+              onClick={toggleInstagram}
+              aria-label="Toggle Instagram Reels blocking"
+            >
+              <span></span>
+            </button>
+          </div>
+
+          <div className="setting">
+            <div>
+              <h3>LinkedIn Posts</h3>
+              <p>Block distracting feed posts</p>
+            </div>
+            <button
+              className={`toggle ${linkedin ? "active" : ""}`}
+              onClick={toggleLinkedIn}
+              aria-label="Toggle LinkedIn Posts blocking"
             >
               <span></span>
             </button>
@@ -564,10 +575,10 @@ function App() {
         </div>
       </div>
 
-      {/* Smart Break Reminder */}
+      {/* Scrolling Limits (Smart Break Reminder) */}
       <div className="tracker-section">
         <div className="section-header">
-          <h2>Smart Break Reminder</h2>
+          <h2>Scrolling Limits</h2>
           <span className={`section-badge ${isBreakActive ? "badge-active" : ""}`}>
             {breakBadgeText}
           </span>
@@ -576,7 +587,7 @@ function App() {
         <div className="break-card">
           <div className="break-toggle-row">
             <div>
-              <h3>Break Popup</h3>
+              <h3>Smart Break Reminder</h3>
               <p>Remind after custom reels or minutes</p>
             </div>
             <button
@@ -673,49 +684,64 @@ function App() {
         </div>
       </div>
 
-      {/* Today's Consumption Tracker */}
+      {/* Guilt Mode */}
       <div className="tracker-section">
         <div className="section-header">
-          <h2>Today's Consumption</h2>
-          <span className="section-badge">Live</span>
+          <h2>Guilt Mode</h2>
+          <span className={`section-badge ${guiltSettings.enabled ? "badge-active" : ""}`}>
+            {guiltSettings.enabled ? "On" : "Off"}
+          </span>
         </div>
 
-        <div className="today-card">
-          <div className="total-stat">
-            <span className="stat-label">Total Videos Watched</span>
-            <span className="total-number">{pad(todayStats.total)}</span>
-          </div>
-
-          <div className="stat-breakdown">
-            <div className="breakdown-item">
-              <div className="breakdown-tag">
-                <span className="dot dot-yt"></span>
-                <span>YouTube Shorts</span>
-              </div>
-              <span className="breakdown-number">{pad(todayStats.youtube)}</span>
+        <div className="break-card">
+          <div className="break-toggle-row">
+            <div>
+              <h3>Scroll Pop-ups</h3>
+              <p>Funny reminders on every Reel &amp; Short</p>
             </div>
-
-            <div className="breakdown-item">
-              <div className="breakdown-tag">
-                <span className="dot dot-ig"></span>
-                <span>Instagram Reels</span>
-              </div>
-              <span className="breakdown-number">{pad(todayStats.instagram)}</span>
-            </div>
-
-            <div className="breakdown-item">
-              <div className="breakdown-tag">
-                <span className="dot dot-li"></span>
-                <span>LinkedIn Posts</span>
-              </div>
-              <span className="breakdown-number">{pad(todayStats.linkedin)}</span>
-            </div>
+            <button
+              className={`toggle ${guiltSettings.enabled ? "active" : ""}`}
+              onClick={toggleGuiltMode}
+              aria-label="Toggle Guilt Mode"
+            >
+              <span></span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Weekly Consumption Overview */}
-      <WeeklyOverview weeklyStats={weeklyStats} />
+      {/* Deferred Weekly Overview (loaded after first paint) */}
+      {showWeekly ? (
+        <Suspense
+          fallback={
+            <div className="tracker-section">
+              <div className="section-header">
+                <h2>Weekly Overview</h2>
+                <span className="section-subtitle">Last 7 days</span>
+              </div>
+              <div className="chart-card">
+                <div className="chart-placeholder" role="status">
+                  Loading weekly activity...
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <WeeklyOverview rawStats={rawStats} isLoading={isLoading} />
+        </Suspense>
+      ) : (
+        <div className="tracker-section">
+          <div className="section-header">
+            <h2>Weekly Overview</h2>
+            <span className="section-subtitle">Last 7 days</span>
+          </div>
+          <div className="chart-card">
+            <div className="chart-placeholder" role="status">
+              Loading weekly activity...
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <div className="footer">

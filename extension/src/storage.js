@@ -63,10 +63,12 @@ export function getTodayDateString(d = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 export function formatDayLabel(dateStr) {
   const [year, month, day] = dateStr.split("-").map(Number);
   const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString(undefined, { weekday: "short" });
+  return WEEKDAY_LABELS[date.getDay()];
 }
 
 export function extractDailyStats(stats = {}, dateStr = getTodayDateString()) {
@@ -117,8 +119,8 @@ export async function getAllPopupData() {
     youtube: true,
     instagram: true,
     linkedin: true,
+    stats: {},
     todayStats: extractDailyStats({}, today),
-    weeklyStats: extractWeeklyStats({}),
     breakSettings: { ...DEFAULT_BREAK_SETTINGS },
     breakState: createFreshBreakState(today, 0),
     guiltSettings: { ...DEFAULT_GUILT_SETTINGS },
@@ -142,8 +144,8 @@ export async function getAllPopupData() {
         youtube: result.youtube,
         instagram: result.instagram,
         linkedin: result.linkedin,
+        stats,
         todayStats: extractDailyStats(stats, today),
-        weeklyStats: extractWeeklyStats(stats),
         breakSettings: {
           ...DEFAULT_BREAK_SETTINGS,
           ...(result.breakSettings || {})

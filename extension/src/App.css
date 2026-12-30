@@ -155,6 +155,99 @@ html.theme-transitioning .theme-toggle {
   margin-top: 2px;
 }
 
+.save-toast {
+  margin-left: auto;
+  margin-right: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: var(--accent-mint);
+  color: var(--accent-ink);
+  border: 1.5px solid var(--ink);
+  padding: 2px 6px;
+  white-space: nowrap;
+  animation: doomyToastIn 0.16s ease-out;
+}
+
+.save-toast + .theme-toggle {
+  margin-left: 0;
+}
+
+@keyframes doomyToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.error-banner {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #fee2e2;
+  color: #7f1d1d;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .error-banner {
+  background: #450a0a;
+  color: #fecaca;
+}
+
+.error-banner button {
+  background: var(--bg-card);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.settings--compact {
+  margin-top: 0;
+}
+
+.today-card.is-loading {
+  opacity: 0.72;
+}
+
+.chart-placeholder,
+.chart-empty {
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chart-empty p {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.chart-empty span {
+  font-size: 10px;
+  font-weight: 600;
+}
+
 /* Status */
 .status {
   margin-top: 12px;
