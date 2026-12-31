@@ -25,47 +25,6 @@ A lightweight Manifest V3 Chrome extension that blocks YouTube Shorts, Instagram
 
 ---
 
-## Visual Showcase
-
-<div align="center">
-
-<table>
-  <tr>
-    <td align="center" width="100%">
-      <img src="./frontend/public/assets/install-tutorial-poster.webp" alt="Doomy installation and preview" width="760" />
-      <br />
-      <sub><strong>Doomy Setup &amp; Preview</strong> — Download, extract, and load unpacked in under a minute.</sub>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Dashboard &amp; Themes</strong><br />
-      <sub><em>Light &amp; dark popup interface — screenshot slot</em></sub>
-    </td>
-    <td align="center" width="50%">
-      <strong>Weekly Analytics</strong><br />
-      <sub><em>7-day consumption chart — screenshot slot</em></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Blocking Experience</strong><br />
-      <sub><em>YouTube Shorts, Instagram Reels &amp; LinkedIn — screenshot slot</em></sub>
-    </td>
-    <td align="center" width="50%">
-      <strong>Guilt Mode &amp; Floating Badge</strong><br />
-      <sub><em>Draggable on-screen popups — screenshot slot</em></sub>
-    </td>
-  </tr>
-</table>
-
-</div>
-
----
-
 ## About Doomy
 
 Social platforms are designed around infinite feeds that turn a quick check into an hour of lost focus. Quitting them completely isn't always practical—sometimes you just want to watch a tutorial on YouTube, reply to a message on Instagram, or look up a profile on LinkedIn.
