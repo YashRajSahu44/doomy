@@ -1515,412 +1515,311 @@ a {
   letter-spacing: -0.02em;
 }
 
-/* Retro OS Desktop Installation Section */
+/* Editorial Folder Installation Section (preserves split teal/cream background) */
 .retro-desktop {
   background: linear-gradient(125deg, #cde6e5 0%, #cde6e5 44%, #f5efe2 44%, #f5efe2 100%);
-  border-top: 1px solid rgba(29, 29, 31, 0.12);
-  border-bottom: 1px solid rgba(29, 29, 31, 0.12);
+  border-top: 1px solid rgba(29, 29, 31, 0.1);
+  border-bottom: 1px solid rgba(29, 29, 31, 0.1);
+  padding: 68px clamp(20px, 4vw, 64px) 52px;
 }
 
-.retro-stage {
+.install-editorial {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.install-editorial-head {
+  margin-bottom: 36px;
+}
+
+.install-kicker {
+  display: inline-block;
+  margin-bottom: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #3f3b35;
+}
+
+.install-editorial-head h2 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(40px, 5.4vw, 64px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: #161513;
+}
+
+.install-lead {
+  margin: 16px 0 0;
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #46423b;
+}
+
+.install-folder {
   position: relative;
-  max-width: 1040px;
-  margin: 36px auto 44px;
-  padding: 16px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
 }
 
-.retro-desktop-icon {
-  position: absolute;
+.install-folder-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 28px 0 18px;
+  background: #c8523f;
+  border: 1.25px solid #2b2722;
+  border-bottom: none;
+  border-radius: 12px 24px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #20120f;
+  margin-bottom: -1px;
+}
+
+.install-folder-sheet {
+  position: relative;
+  z-index: 2;
+  background: #faf6ee;
+  border: 1.25px solid #2b2722;
+  border-radius: 0 14px 14px 14px;
+  box-shadow: 0 20px 48px rgba(28, 25, 21, 0.08);
+  overflow: hidden;
+}
+
+.install-sheet-bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  background: #f4efe4;
+  border-bottom: 1px solid #d7d0c2;
+}
+
+.install-sheet-file {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1c1a17;
+}
+
+.install-sheet-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  color: #666057;
+}
+
+.install-sheet-dl {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #2b2722;
+  border-radius: 999px;
+  background: #161513;
+  color: #faf6ee;
+  font-family: "DM Sans", sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: #1d1d1f;
-  user-select: none;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-.retro-desktop-icon.icon-left {
-  top: 8px;
-  left: 0;
+.install-sheet-dl:hover {
+  background: #2f2c27;
+  transform: translateY(-1px);
 }
 
-.retro-desktop-icon.icon-right {
-  top: 8px;
-  right: 0;
-}
-
-.retro-icon-box {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  background: #fbf8f1;
-  border: 2.5px solid #1d1d1f;
-  border-radius: 10px;
-  box-shadow: 3px 3px 0 #1d1d1f;
-  font-size: 24px;
-}
-
-.retro-window {
-  background: #fbf8f1;
-  border: 2.5px solid #1d1d1f;
-  border-radius: 14px;
-  box-shadow: 8px 8px 0 #1d1d1f;
-  overflow: hidden;
-}
-
-.retro-titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background: #f4efe4;
-  border-bottom: 2.5px solid #1d1d1f;
-}
-
-.retro-dots {
-  display: flex;
-  gap: 8px;
-}
-
-.retro-dots span {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid #1d1d1f;
-  background: #fbf8f1;
-}
-
-.retro-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #1d1d1f;
-}
-
-.retro-titlebar-spacer {
-  width: 54px;
-}
-
-.retro-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-bottom: 2px solid #1d1d1f;
-  background: #fbf8f1;
-}
-
-.retro-nav-btns, .retro-view-btns {
-  display: flex;
-  gap: 6px;
-}
-
-.retro-nav-btns span, .retro-view-btns span {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #1d1d1f;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.retro-view-btns span.active {
-  background: #cde6e5;
-}
-
-.retro-search {
-  margin-left: auto;
-  min-width: 200px;
-  padding: 5px 12px;
-  border: 2px solid #1d1d1f;
-  border-radius: 7px;
-  background: #fff;
-  font-family: monospace;
-  font-size: 12px;
-  color: #52525b;
-}
-
-.retro-folders {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  padding: 32px 28px 44px;
-}
-
-.retro-folder {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-decoration: none;
-  color: #1d1d1f;
-  transition: transform 0.15s ease;
-}
-
-.retro-folder:hover {
-  transform: translateY(-4px);
-}
-
-.retro-folder:hover .folder-body {
-  box-shadow: 6px 6px 0 #1d1d1f;
-}
-
-.folder-tab {
-  width: 46px;
-  height: 12px;
-  border: 2.5px solid #1d1d1f;
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  margin-left: 4px;
-}
-
-.folder-body {
-  width: 100%;
+.install-callout {
+  margin: 20px 22px;
   padding: 16px;
-  border: 2.5px solid #1d1d1f;
-  border-radius: 0 10px 10px 10px;
-  box-shadow: 4px 4px 0 #1d1d1f;
-  display: flex;
+  border: 1px solid #52689a;
+  border-radius: 10px;
+  background: rgba(82, 104, 154, 0.045);
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.85fr);
+  gap: 20px;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
 }
 
-.folder-tab.coral, .folder-body.coral {
-  background: #f7b7a3;
-}
-
-.folder-tab.mint, .folder-body.mint {
-  background: #c5e8b7;
-}
-
-.folder-tab.sky, .folder-body.sky {
-  background: #bce0fd;
-}
-
-.folder-tab.lemon, .folder-body.lemon {
-  background: #fde68a;
-}
-
-.folder-tab.lilac, .folder-body.lilac {
-  background: #ddd6fe;
-}
-
-.folder-tab.peach, .folder-body.peach {
-  background: #fed7aa;
-}
-
-.folder-step {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.folder-glyph {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.retro-folder h3 {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.retro-folder p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #3f3f46;
-}
-
-.retro-dialog {
-  align-self: flex-end;
-  width: min(420px, 100%);
-  background: #fbf8f1;
-  border: 2.5px solid #1d1d1f;
-  border-radius: 12px;
-  box-shadow: 6px 6px 0 #1d1d1f;
+.install-video-frame {
+  border-radius: 8px;
   overflow: hidden;
-}
-
-/* Retro Video Tutorial Window */
-.retro-video-badge {
-  padding: 2px 8px;
-  border: 2px solid #1d1d1f;
-  border-radius: 999px;
-  background: #d9ef78;
-  font-size: 11px;
-  font-weight: 800;
-  color: #1d1d1f;
-}
-
-.retro-video-wrap {
-  position: relative;
-  width: 100%;
+  border: 1px solid rgba(43, 39, 34, 0.16);
+  background: #141517;
   aspect-ratio: 1280/820;
-  background: #111315;
-  overflow: hidden;
 }
 
-.retro-video {
+.install-video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #111315;
+  background: #141517;
 }
 
-.retro-video-overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border: 0;
-  padding: 16px;
-  background: rgba(17, 19, 21, 0.28);
-  cursor: pointer;
-  transition: background 0.18s ease;
+.install-callout-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.retro-video-overlay:hover {
-  background: rgba(17, 19, 21, 0.18);
-}
-
-.retro-play-btn {
+.install-arrow-label {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 22px;
-  border: 2.5px solid #1d1d1f;
-  border-radius: 12px;
-  background: #d9ef78;
-  color: #1d1d1f;
-  font-size: 15px;
-  font-weight: 800;
-  box-shadow: 5px 5px 0 #1d1d1f;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.retro-video-overlay:hover .retro-play-btn {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 #1d1d1f;
-}
-
-.retro-play-triangle {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #1d1d1f;
-  border-radius: 50%;
-  background: #fbf8f1;
-  font-size: 12px;
-  padding-left: 2px;
-}
-
-.retro-dialog-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  background: #f4efe4;
-  border-bottom: 2px solid #1d1d1f;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.retro-dialog-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid #1d1d1f;
-  background: #fff;
-}
-
-.retro-dialog-body {
-  padding: 16px;
-}
-
-.retro-dialog-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.retro-warn-icon {
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border: 2.5px solid #1d1d1f;
-  border-radius: 8px;
-  background: #fde047;
+  gap: 8px;
+  font-family: "Manrope", sans-serif;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #3f558a;
 }
 
-.retro-dialog-alert p {
+.install-callout-note p {
   margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #46423b;
+}
+
+.install-url-chip {
+  padding: 5px 10px;
+  border: 1px solid rgba(82, 104, 154, 0.35);
+  border-radius: 6px;
+  background: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: #2f4370;
+}
+
+.install-steps-body {
+  margin: 0 22px 22px;
+  border: 1px solid #d7d0c2;
+  border-radius: 10px;
+  background: #fdfbf6;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.install-steps-col {
+  padding: 20px 22px;
+}
+
+.install-steps-col + .install-steps-col {
+  border-left: 1px solid #e3ddd0;
+}
+
+.install-col-label {
+  display: block;
+  margin-bottom: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #6b655c;
+}
+
+.install-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.install-step-list li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.install-step-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #c8523f;
+  padding-top: 2px;
+}
+
+.install-step-list strong {
+  display: inline;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1815;
+}
+
+.install-step-link strong {
+  text-decoration: underline;
+  text-decoration-color: rgba(200, 82, 63, 0.45);
+  text-underline-offset: 3px;
+}
+
+.install-step-link:hover strong {
+  color: #c8523f;
+}
+
+.install-step-list p {
+  margin: 3px 0 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #1d1d1f;
+  color: #5b554c;
 }
 
-.retro-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+.install-step-list code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f0ebe0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: #2b2722;
 }
 
-.retro-btn {
-  padding: 7px 14px;
-  border: 2px solid #1d1d1f;
-  border-radius: 7px;
-  background: #fff;
-  color: #1d1d1f;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 2px 2px 0 #1d1d1f;
+.install-footnote {
+  margin: 26px 0 0;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #4b463e;
 }
 
-.retro-btn.primary {
-  background: #d9ef78;
-}
-
-.retro-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 #1d1d1f;
-}
-
-@media (max-width: 860px) {
-  .retro-stage {
-    padding: 0 0 24px;
+@media (max-width: 820px) {
+  .retro-desktop {
+    padding: 48px 16px 36px;
   }
-  .retro-desktop-icon {
+  .install-callout {
+    grid-template-columns: 1fr;
+    margin: 16px;
+    gap: 14px;
+  }
+  .install-arrow-label svg {
     display: none;
   }
-  .retro-folders {
+  .install-steps-body {
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 24px 20px;
+    margin: 0 16px 16px;
   }
-  .retro-dialog {
-    position: static;
-    width: 100%;
-    margin-top: 20px;
+  .install-steps-col + .install-steps-col {
+    border-left: none;
+    border-top: 1px solid #e3ddd0;
   }
-  .retro-search {
+  .install-sheet-bar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .install-sheet-meta > span {
     display: none;
   }
 }

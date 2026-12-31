@@ -196,7 +196,7 @@ function App() {
       <section className="hero-frame">
         <header className="nav-bar">
           <a className="brand" href="#top" aria-label="Doomy home">
-            <img src="/assets/doomy-logo.jpeg" alt="" />
+            <img src="/assets/doomy-logo.png" alt="Doomy logo" />
             <strong>doomy</strong>
           </a>
           <nav className="nav-pill" aria-label="Main navigation">
@@ -460,154 +460,136 @@ function App() {
       </section>
 
       <section className="download-section retro-desktop" id="download">
-        <div className="features-header">
-          <span className="features-kicker">INSTALLATION / 03</span>
-          <h2>Get Doomy.<br />Get your time back<span className="accent-dot">.</span></h2>
-          <p className="features-lead">
-            Install the Chrome extension in under a minute and browse without distractions.
+        <div className="install-editorial">
+          <div className="install-editorial-head">
+            <span className="install-kicker">INSTALLATION / 03</span>
+            <h2>
+              Download.<br />
+              Extract.<br />
+              Done<span className="accent-dot">.</span>
+            </h2>
+            <p className="install-lead">
+              Install the Chrome extension in under a minute and browse without distractions.
+            </p>
+          </div>
+
+          <div className="install-folder">
+            <div className="install-folder-tab">
+              <span>doomy-v2.1.0.zip</span>
+            </div>
+
+            <div className="install-folder-sheet">
+              <div className="install-sheet-bar">
+                <span className="install-sheet-file">INSTALL.md</span>
+                <div className="install-sheet-meta">
+                  <span>6 steps · 0:32 video</span>
+                  <a className="install-sheet-dl" href={DOWNLOAD_URL}>
+                    Download ZIP <span aria-hidden="true">↓</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="install-callout">
+                <div className="install-video-frame">
+                  <video
+                    className="install-video"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    poster="/assets/install-tutorial-poster.webp"
+                    aria-label="Video tutorial showing how to download, extract, and load Doomy in Chrome"
+                  >
+                    <source src="/assets/install-tutorial.webm" type="video/webm" />
+                    Your browser does not support embedded video.{" "}
+                    <a href={DOWNLOAD_URL}>Download Doomy.zip</a> to get started.
+                  </video>
+                </div>
+
+                <div className="install-callout-note">
+                  <span className="install-arrow-label">
+                    <svg viewBox="0 0 42 14" width="38" height="13" fill="none" aria-hidden="true">
+                      <path
+                        d="M41 7H2M8 1.5L2 7l6 5.5"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Watch setup
+                  </span>
+                  <p>
+                    Follow the quick walkthrough to unzip Doomy and load it into Chrome via Developer mode.
+                  </p>
+                  <code className="install-url-chip">chrome://extensions</code>
+                </div>
+              </div>
+
+              <div className="install-steps-body">
+                <div className="install-steps-col">
+                  <span className="install-col-label">PREPARE</span>
+                  <ol className="install-step-list">
+                    <li>
+                      <span className="install-step-num">01</span>
+                      <div>
+                        <a className="install-step-link" href={DOWNLOAD_URL}>
+                          <strong>Download the ZIP file</strong>
+                        </a>
+                        <p>Grab the latest Doomy extension package.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span className="install-step-num">02</span>
+                      <div>
+                        <strong>Extract the folder</strong>
+                        <p>Unzip it anywhere convenient on your computer.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span className="install-step-num">03</span>
+                      <div>
+                        <strong>Open <code>chrome://extensions</code></strong>
+                        <p>Paste the URL into your Chrome address bar.</p>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+
+                <div className="install-steps-col">
+                  <span className="install-col-label">ACTIVATE</span>
+                  <ol className="install-step-list">
+                    <li>
+                      <span className="install-step-num">04</span>
+                      <div>
+                        <strong>Enable Developer mode</strong>
+                        <p>Flip the toggle in the top-right corner of Chrome.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span className="install-step-num">05</span>
+                      <div>
+                        <strong>Click Load unpacked</strong>
+                        <p>Use the button that appears in the top toolbar.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span className="install-step-num">06</span>
+                      <div>
+                        <strong>Select the extracted folder</strong>
+                        <p>Pick the folder containing <code>manifest.json</code>.</p>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="install-footnote">
+            CHROME EXTENSION · FREE · NO ACCOUNT REQUIRED · MANIFEST V3
           </p>
-        </div>
-
-        <div className="retro-stage">
-          <div className="retro-window retro-video-window">
-            <div className="retro-titlebar">
-              <div className="retro-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <span className="retro-title">How to install Doomy</span>
-              <span className="retro-video-badge">0:32</span>
-            </div>
-            <div className="retro-video-wrap">
-              <video
-                className="retro-video"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
-                poster="/assets/install-tutorial-poster.webp"
-                aria-label="Video tutorial showing how to download, extract, and load Doomy in Chrome"
-              >
-                <source src="/assets/install-tutorial.webm" type="video/webm" />
-                Your browser does not support embedded video.{" "}
-                <a href={DOWNLOAD_URL}>Download Doomy.zip</a> to get started.
-              </video>
-            </div>
-          </div>
-
-          <div className="retro-window">
-            <div className="retro-titlebar">
-              <div className="retro-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <span className="retro-title">Doomy Installer Disk</span>
-              <span className="retro-titlebar-spacer" aria-hidden="true" />
-            </div>
-
-            <div className="retro-toolbar">
-              <div className="retro-nav-btns" aria-hidden="true">
-                <span>‹</span>
-                <span>›</span>
-              </div>
-              <div className="retro-view-btns" aria-hidden="true">
-                <span>☰</span>
-                <span className="active">⊞</span>
-              </div>
-              <div className="retro-search">
-                <span>chrome://extensions</span>
-              </div>
-            </div>
-
-            <div className="retro-folders">
-              <a className="retro-folder" href={DOWNLOAD_URL}>
-                <div className="folder-tab coral" />
-                <div className="folder-body coral">
-                  <span className="folder-step">01</span>
-                  <span className="folder-glyph">↓</span>
-                </div>
-                <h3>Download the ZIP file</h3>
-                <p>Get the latest Doomy extension package.</p>
-              </a>
-
-              <div className="retro-folder">
-                <div className="folder-tab mint" />
-                <div className="folder-body mint">
-                  <span className="folder-step">02</span>
-                  <span className="folder-glyph">⊞</span>
-                </div>
-                <h3>Extract it</h3>
-                <p>Unzip the downloaded folder anywhere on your computer.</p>
-              </div>
-
-              <div className="retro-folder">
-                <div className="folder-tab sky" />
-                <div className="folder-body sky">
-                  <span className="folder-step">03</span>
-                  <span className="folder-glyph">⌘</span>
-                </div>
-                <h3>Open <code>chrome://extensions</code></h3>
-                <p>Paste the URL into your Chrome address bar.</p>
-              </div>
-
-              <div className="retro-folder">
-                <div className="folder-tab lemon" />
-                <div className="folder-body lemon">
-                  <span className="folder-step">04</span>
-                  <span className="folder-glyph">⚙</span>
-                </div>
-                <h3>Enable Developer mode</h3>
-                <p>Toggle Developer mode on in the top-right corner.</p>
-              </div>
-
-              <div className="retro-folder">
-                <div className="folder-tab lilac" />
-                <div className="folder-body lilac">
-                  <span className="folder-step">05</span>
-                  <span className="folder-glyph">↗</span>
-                </div>
-                <h3>Click Load unpacked</h3>
-                <p>Choose the Load unpacked button in Chrome.</p>
-              </div>
-
-              <div className="retro-folder">
-                <div className="folder-tab peach" />
-                <div className="folder-body peach">
-                  <span className="folder-step">06</span>
-                  <span className="folder-glyph">✓</span>
-                </div>
-                <h3>Select the extracted folder</h3>
-                <p>Pick the folder containing <code>manifest.json</code>.</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="retro-dialog" role="region" aria-label="System notice">
-            <div className="retro-dialog-bar">
-              <span className="retro-dialog-dot" aria-hidden="true" />
-              <span>System notice</span>
-            </div>
-            <div className="retro-dialog-body">
-              <div className="retro-dialog-alert">
-                <span className="retro-warn-icon" aria-hidden="true">!</span>
-                <p>
-                  Your feed is distracted by Shorts, Reels &amp; LinkedIn posts. Install Doomy to take back your focus.
-                </p>
-              </div>
-              <div className="retro-dialog-actions">
-                <a className="retro-btn" href="#feature-details">How it works</a>
-                <a className="retro-btn primary" href={DOWNLOAD_URL}>Download Doomy.zip</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="features-bottom">
-          <span>Chrome extension · Free · No account required</span>
-          <a href={DOWNLOAD_URL}>Download Doomy.zip <span aria-hidden="true">↓</span></a>
         </div>
       </section>
 
