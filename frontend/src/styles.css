@@ -260,6 +260,14 @@ a {
   opacity: .86;
 }
 
+.hero-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .lime-button {
   height: 44px;
   padding: 0 16px;
@@ -272,6 +280,48 @@ a {
   font-size: 12px;
   font-weight: 800;
   box-shadow: 0 10px 24px rgba(27, 74, 132, .16);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.lime-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(27, 74, 132, .22);
+}
+
+.hero-github-btn {
+  height: 44px;
+  padding: 0 6px 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(23, 25, 31, .18);
+  transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.hero-github-btn:hover {
+  background: #23262f;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(23, 25, 31, .24);
+}
+
+.hero-github-count {
+  height: 32px;
+  padding: 0 10px;
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .1);
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .lime-button span {
@@ -703,34 +753,8 @@ a {
   background: linear-gradient(180deg, var(--lime), #aabd55);
 }
 
-.strip-award {
+.strip-spacer {
   justify-self: end;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.award-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  border: 2px solid white;
-  border-radius: 50%;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.strip-award strong {
-  margin-top: 8px;
-  font-family: Georgia, serif;
-  font-size: 28px;
-}
-
-.strip-award small {
-  margin-top: 4px;
-  font-size: 9px;
 }
 
 .install-strip {
@@ -1418,14 +1442,8 @@ a {
     max-width: none;
     opacity: .9;
   }
-  .strip-award {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    margin-top: 0;
-  }
-  .strip-award strong {
-    font-size: 20px;
+  .strip-spacer {
+    display: none;
   }
   .dashboard-preview {
     position: relative;
