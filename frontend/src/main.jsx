@@ -675,7 +675,7 @@ function App() {
           <div className="footer-bottom">
             <div className="footer-contact">
               <strong>Contact</strong>
-              <span>@doomyextension</span>
+        
               <a href="mailto:yashsahu10th@gmail.com">yashsahu10th@gmail.com</a>
               <span>Chrome Extension · Free</span>
             </div>
